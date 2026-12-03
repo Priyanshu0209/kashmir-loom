@@ -1,0 +1,25 @@
+<section class="cta section section--ink" aria-label="Join the 15-11 member list">
+  <div class="container cta-inner">
+    <div class="cta-copy">
+      <span class="eyebrow">Members save more</span>
+      <h2>Get exclusive member pricing, first.</h2>
+      <p class="lead">New arrivals drop every Friday. Join the list and you will hear about them before anyone else — plus member-only prices on handcrafted pieces.</p>
+    </div>
+
+    @if (done()) {
+      <div class="cta-success" role="status">
+        <p class="cta-success-title">You are on the list ✓</p>
+        <p>Watch your inbox on Friday — that is when the new drop lands.</p>
+      </div>
+    } @else {
+      <form class="cta-form" (ngSubmit)="subscribe()" novalidate>
+        <label class="sr-only" for="newsletter-email">Email address</label>
+        <input id="newsletter-email" type="email" name="email" [(ngModel)]="email"
+               placeholder="Enter your email address" autocomplete="email" required>
+        <button class="btn btn--primary" type="submit">Join the List</button>
+        @if (error()) { <p class="cta-error" role="alert">{{ error() }}</p> }
+        <p class="cta-fine">One email a week. No spam, unsubscribe anytime.</p>
+      </form>
+    }
+  </div>
+</section>

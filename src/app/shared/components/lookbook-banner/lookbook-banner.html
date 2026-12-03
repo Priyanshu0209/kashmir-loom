@@ -1,0 +1,22 @@
+<section class="lookbook" aria-label="The Wedding Edit lookbook">
+  <div class="container lookbook-inner" appReveal>
+    <div class="lookbook-media">
+      @if (!failed().has('main')) {
+        <img class="lookbook-main" [src]="mainImage" alt="Couple wearing 15-11 festive ethnic outfits" loading="lazy" (error)="onImgError('main')">
+      }
+      @if (!failed().has('side')) {
+        <img class="lookbook-side" [src]="sideImage" alt="Woman in a golden silk saree with traditional jewellery" loading="lazy" (error)="onImgError('side')">
+      }
+    </div>
+
+    <div class="lookbook-copy">
+      <span class="eyebrow">The Lookbook</span>
+      <h2>The Wedding Edit — dressed by hand, worn with pride.</h2>
+      <p class="lead">Sherwanis, silk kurtas, kundan sets and pashminas that took weeks on a loom — put together for the season of celebrations. Shot as a story, not a catalogue.</p>
+      <div class="lookbook-ctas">
+        <a class="btn btn--primary" routerLink="/shop" [queryParams]="{ category: 'ethnic' }">Shop the Edit</a>
+        <a class="btn btn--outline" routerLink="/shop" [queryParams]="{ category: 'jewellery' }">See the Jewellery</a>
+      </div>
+    </div>
+  </div>
+</section>

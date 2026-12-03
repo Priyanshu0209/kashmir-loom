@@ -1,0 +1,19 @@
+<div class="grid">
+  @for (cat of categories; track cat.slug) {
+    <button type="button" class="tile" (click)="openCategory(cat.slug)" appReveal
+            [attr.aria-label]="'Shop ' + cat.name + ' — ' + cat.blurb">
+      <span class="tile-art" [style.background]="'linear-gradient(150deg,' + cat.palette[0] + ',' + cat.palette[1] + ')'" aria-hidden="true">
+        @if (!failedImages().has(cat.slug)) {
+          <img class="tile-img" [src]="cat.image" [alt]="''" loading="lazy" (error)="onImgError(cat.slug)">
+        } @else {
+          <span class="tile-mono">{{ initials(cat.name) }}</span>
+        }
+        <span class="tile-shade"></span>
+        <span class="tile-text">
+          <span class="tile-name">{{ cat.name }}</span>
+          <span class="tile-count">{{ count(cat.slug) }} products →</span>
+        </span>
+      </span>
+    </button>
+  }
+</div>

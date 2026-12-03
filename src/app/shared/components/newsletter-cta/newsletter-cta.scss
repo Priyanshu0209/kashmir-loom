@@ -1,0 +1,38 @@
+.cta-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+@media (min-width: 1024px) { .cta-inner { grid-template-columns: 1.1fr 0.9fr; gap: 48px; } }
+
+.cta-copy h2 { max-width: 18ch; }
+.cta-copy .lead { margin-bottom: 0; max-width: 48ch; }
+
+.cta-form {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  background: rgba(250, 247, 242, 0.06);
+  border: 1px solid rgba(250, 247, 242, 0.16);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.cta-form input {
+  flex: 1 1 220px;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 247, 242, 0.3);
+  background: var(--ivory);
+  color: var(--ink);
+  padding: 10px 20px;
+}
+.cta-error { flex-basis: 100%; color: #f0a3ab; margin: 0; font-size: 0.9rem; font-weight: 600; }
+.cta-fine { flex-basis: 100%; margin: 0; font-size: 0.82rem; color: #b6ab99; }
+
+.cta-success {
+  background: rgba(47, 125, 79, 0.18);
+  border: 1px solid rgba(47, 125, 79, 0.55);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.cta-success-title { font-weight: 700; font-size: 1.1rem; color: var(--ivory); margin-bottom: 4px; }
+.cta-success p { margin: 0; color: #d6d0c4; }

@@ -1,0 +1,99 @@
+@if (product(); as p) {
+  <div class="container detail">
+    <p class="crumbs">
+      <a routerLink="/">Home</a> /
+      <a routerLink="/shop">Shop</a> /
+      <a routerLink="/shop" [queryParams]="{ category: p.category }">{{ categoryName() }}</a> /
+      <span>{{ p.name }}</span>
+    </p>
+
+    <div class="detail-grid">
+      <div class="detail-media" [style.background]="'linear-gradient(150deg,' + p.palette[0] + ',' + p.palette[1] + ')'">
+        @if (!imgFailed()) {
+          <img class="detail-img" [src]="p.image" [alt]="p.name" fetchpriority="high" (error)="imgFailed.set(true)">
+        } @else {
+          <span class="detail-mono" aria-hidden="true">{{ monogram() }}</span>
+        }
+        @if (discount() > 0) { <span class="badge badge--off">{{ discount() }}% Off</span> }
+        @if (p.isNew) { <span class="badge badge--new">New</span> }
+      </div>
+
+      <div class="detail-info">
+        <span class="eyebrow">{{ categoryName() }}</span>
+        <h1>{{ p.name }}</h1>
+        <p class="rating" [attr.aria-label]="'Rated ' + p.rating + ' out of 5 by ' + p.reviews + ' customers'">
+          <span class="stars" aria-hidden="true">{{ stars(p.rating) }}</span>
+          {{ p.rating }} · {{ p.reviews }} reviews
+        </p>
+        <p class="price-row">
+          <span class="price-now">{{ price() }}</span>
+          @if (discount() > 0) {
+            <span class="price-mrp">{{ mrp() }}</span>
+            <span class="price-off">{{ discount() }}% off</span>
+          }
+        </p>
+        <p class="tax-note">Inclusive of all taxes. Free shipping above ₹999.</p>
+
+        <p class="desc">{{ p.description }}</p>
+
+        <div class="opt-block">
+          <h2 class="opt-title">Select size</h2>
+          <div class="size-row" role="radiogroup" aria-label="Size">
+            @for (size of p.sizes; track size) {
+              <button type="button" class="size-btn" role="radio"
+                      [class.active]="selectedSize() === size" [attr.aria-checked]="selectedSize() === size"
+                      (click)="selectedSize.set(size)">{{ size }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="buy-row">
+          <div class="qty" aria-label="Quantity">
+            <button type="button" (click)="changeQty(-1)" aria-label="Decrease quantity">−</button>
+            <span aria-live="polite">{{ quantity() }}</span>
+            <button type="button" (click)="changeQty(1)" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn--primary buy-btn" (click)="addToBag()">
+            Add to Bag · {{ total() }}
+          </button>
+        </div>
+        @if (added()) {
+          <p class="added-note" role="status">Added to your bag ✓ — {{ p.name }} ({{ selectedSize() }}) × {{ quantity() }}</p>
+        }
+
+        <div class="opt-block">
+          <h2 class="opt-title">Highlights</h2>
+          <ul class="highlights">
+            @for (point of p.highlights; track point) { <li>{{ point }}</li> }
+          </ul>
+        </div>
+
+        <ul class="detail-perks">
+          <li>Free shipping on orders above ₹999</li>
+          <li>Easy 7-day exchange</li>
+          <li>100% encrypted secure payment</li>
+          <li>Certified authentic product</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  @if (related().length > 0) {
+    <section class="section section--sand" aria-label="Related products">
+      <div class="container">
+        <app-section-heading eyebrow="Keep looking" title="You May Also Like" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+        <div class="product-grid">
+          @for (item of related(); track item.id) {
+            <app-product-card [product]="item"></app-product-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+} @else {
+  <div class="container not-found">
+    <h1>Product not found</h1>
+    <p class="lead">That product link does not exist anymore. Browse the full collection instead.</p>
+    <a class="btn btn--primary" routerLink="/shop">Go to Shop</a>
+  </div>
+}

@@ -1,0 +1,65 @@
+<app-hero></app-hero>
+<app-perks-strip></app-perks-strip>
+
+<section class="section" aria-label="Shop by category">
+  <div class="container">
+    <app-section-heading eyebrow="Browse the store" title="Shop by Category" linkText="View all products" linkRoute="/shop"></app-section-heading>
+    <app-category-grid></app-category-grid>
+  </div>
+</section>
+
+<!-- bestsellers: a sideways-scrolling rail, so it does not look like the grid below it -->
+<section class="section section--sand" aria-label="Bestselling products">
+  <div class="container">
+    <app-section-heading eyebrow="Most loved" title="Bestsellers" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+  </div>
+  <div class="container rail-wrap">
+    <div class="rail" role="list" aria-label="Bestsellers, scroll sideways for more">
+      @for (product of bestsellers; track product.id) {
+        <div class="rail-item" role="listitem">
+          <app-product-card [product]="product"></app-product-card>
+        </div>
+      }
+    </div>
+    <p class="rail-hint" aria-hidden="true">Scroll sideways for more →</p>
+  </div>
+</section>
+
+<!-- craft / heritage story, with a real photo of the work -->
+<section class="craft" aria-label="Handcrafted in Kashmir">
+  <div class="container craft-inner" appReveal>
+    <div class="craft-media">
+      @if (!craftImgFailed()) {
+        <img class="craft-img" [src]="craftImage" alt="A Kashmiri artisan weaving a pashmina shawl on a wooden loom" loading="lazy" (error)="craftImgFailed.set(true)">
+      }
+      <span class="craft-tag">Srinagar, Kashmir</span>
+    </div>
+    <div class="craft-copy">
+      <span class="eyebrow">Our craft</span>
+      <h2>Handcrafted in Kashmir, worn everywhere.</h2>
+      <p class="lead">Every shawl, kurta and piece of jewellery at 15-11 starts in the hands of a Kashmiri artisan. A single pashmina can take weeks on a wooden loom. We certify each craft product for authenticity — so what you buy is the real thing, and the person who made it gets a fair price.</p>
+      <div class="craft-stats">
+        <div class="craft-stat"><strong>200+</strong><span>Artisan families partnered</span></div>
+        <div class="craft-stat"><strong>100%</strong><span>Certified genuine crafts</span></div>
+        <div class="craft-stat"><strong>Every Friday</strong><span>New arrivals drop</span></div>
+      </div>
+      <a class="btn btn--outline" routerLink="/about">Read our story</a>
+    </div>
+  </div>
+</section>
+
+<app-lookbook-banner></app-lookbook-banner>
+
+<section class="section" aria-label="New arrivals">
+  <div class="container">
+    <app-section-heading eyebrow="Just landed" title="New Arrivals" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+    <div class="product-grid">
+      @for (product of newArrivals; track product.id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  </div>
+</section>
+
+<app-testimonials></app-testimonials>
+<app-newsletter-cta></app-newsletter-cta>

@@ -1,0 +1,47 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>About</span></p>
+    <span class="eyebrow">About 15-11</span>
+    <h1>Everything. Done Better.</h1>
+    <p class="lead">15-11 is a clothing and accessories brand built around one region's craft — Kashmir — and one simple standard: if we would not wear it or gift it ourselves, we do not sell it.</p>
+  </div>
+</section>
+
+@if (!bannerFailed()) {
+  <figure class="about-banner">
+    <img [src]="bannerImage" alt="Woman wearing a golden silk saree from the 15-11 collection" loading="lazy" (error)="bannerFailed.set(true)">
+    <figcaption>Silk, woven and finished by hand — the standard every 15-11 product is held to.</figcaption>
+  </figure>
+}
+
+<section class="section" aria-label="Our values">
+  <div class="container">
+    <div class="values-grid">
+      @for (value of values; track value.title) {
+        <article class="value-card">
+          <h2>{{ value.title }}</h2>
+          <p>{{ value.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--sand" aria-label="Our journey">
+  <div class="container journey">
+    <span class="eyebrow">The journey</span>
+    <h2>How we got here</h2>
+    <div class="timeline">
+      @for (step of timeline; track step.year) {
+        <div class="t-item">
+          <span class="t-year">{{ step.year }}</span>
+          <p>{{ step.text }}</p>
+        </div>
+      }
+    </div>
+    <a class="btn btn--primary" routerLink="/shop">Shop the collection</a>
+  </div>
+</section>
+
+<app-perks-strip></app-perks-strip>
+<app-newsletter-cta></app-newsletter-cta>

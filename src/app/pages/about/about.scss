@@ -1,0 +1,51 @@
+.page-head { background: var(--sand); border-bottom: 1px solid var(--line); padding-block: 36px 34px; }
+.crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+.crumbs a:hover { color: var(--accent); }
+.page-head h1 { margin-bottom: 8px; }
+.page-head .lead { max-width: 62ch; margin: 0; }
+
+.about-banner { margin: 0; position: relative; background: var(--ink); }
+.about-banner img {
+  width: 100%;
+  height: clamp(260px, 46vw, 520px);
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+.about-banner figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 34px 20px 16px;
+  background: linear-gradient(0deg, rgba(20, 16, 13, 0.75), transparent);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.values-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { .values-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.value-card {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 26px 24px;
+  box-shadow: var(--shadow-card);
+}
+.value-card h2 { font-size: 1.3rem; }
+.value-card p { color: var(--ink-soft); margin: 0; font-size: 0.96rem; }
+
+.journey h2 { margin-bottom: 26px; }
+.timeline { display: grid; gap: 0; margin-bottom: 32px; max-width: 760px; }
+.t-item {
+  display: grid; grid-template-columns: 1fr; gap: 4px;
+  padding: 18px 0 18px 20px;
+  border-left: 3px solid var(--accent);
+  position: relative;
+}
+@media (min-width: 768px) { .t-item { grid-template-columns: 170px 1fr; gap: 22px; } }
+.t-item::before {
+  content: ""; position: absolute; left: -8px; top: 24px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--saffron); border: 2px solid var(--sand);
+}
+.t-year { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+.t-item p { margin: 0; color: var(--ink-soft); }

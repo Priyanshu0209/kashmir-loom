@@ -1,0 +1,84 @@
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex; flex-direction: column;
+  height: 100%;
+}
+.card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); }
+
+.card-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.card-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.card:hover .card-img { transform: scale(1.07); }
+
+/* fallback artwork if the photo cannot load */
+.card-mono {
+  font-family: var(--font-display);
+  font-size: 3.4rem; font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.05em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+.badge {
+  position: absolute; top: 12px; z-index: 2;
+  font-size: 0.72rem; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.18);
+}
+.badge--off { left: 12px; background: var(--accent); color: var(--white); }
+.badge--new { right: 12px; background: var(--ivory); color: var(--ink); }
+
+.wish-btn {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2;
+  width: 40px; height: 40px;
+  border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.22);
+  color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+.card:hover .wish-btn, .wish-btn:focus-visible { opacity: 1; transform: none; }
+.wish-btn.active { opacity: 1; transform: none; color: var(--accent); }
+@media (hover: none) { .wish-btn { opacity: 1; transform: none; } } /* always visible on touch screens */
+
+.card-view {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 10px;
+  background: rgba(28, 25, 23, 0.85);
+  backdrop-filter: blur(3px);
+  color: var(--ivory);
+  font-size: 0.82rem; font-weight: 600; text-align: center;
+  letter-spacing: 0.04em;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+}
+.card:hover .card-view { transform: translateY(0); }
+@media (hover: none) { .card-view { display: none; } }
+
+.card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 5px; }
+.card-rating { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; }
+.stars { color: var(--gold); letter-spacing: 1px; font-size: 0.85rem; }
+.reviews { color: var(--muted); }
+.card-name { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin: 0; line-height: 1.35; }
+.card-name a:hover { color: var(--accent); }
+.card-price { margin: 2px 0 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.price-now { font-size: 1.12rem; font-weight: 700; }
+.price-mrp { color: var(--muted); text-decoration: line-through; font-size: 0.9rem; }
+.price-off { color: var(--success); font-weight: 700; font-size: 0.86rem; }

@@ -1,0 +1,47 @@
+.page-head { background: var(--sand); border-bottom: 1px solid var(--line); padding-block: 36px 34px; }
+.crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+.crumbs a:hover { color: var(--accent); }
+.page-head h1 { margin-bottom: 8px; }
+.page-head .lead { max-width: 62ch; margin: 0; }
+
+.contact-layout {
+  display: grid; grid-template-columns: 1fr; gap: 24px;
+  padding-block: 36px 60px;
+}
+@media (min-width: 1024px) { .contact-layout { grid-template-columns: 380px 1fr; gap: 36px; } }
+
+.contact-info { display: grid; gap: 14px; align-content: start; }
+.info-card {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+}
+.info-card h2 { font-size: 1.12rem; margin-bottom: 6px; }
+.info-card p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; }
+
+.contact-form {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 26px;
+  box-shadow: var(--shadow-card);
+  display: grid; gap: 16px;
+}
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 600; font-size: 0.92rem; }
+.field input, .field select, .field textarea {
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  width: 100%;
+}
+.field textarea { min-height: auto; resize: vertical; }
+.form-error { color: var(--accent); font-weight: 600; margin: 0; }
+
+.sent-box {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 40px 28px;
+  text-align: center; box-shadow: var(--shadow-card);
+}
+.sent-box p { color: var(--ink-soft); max-width: 46ch; margin-inline: auto; }

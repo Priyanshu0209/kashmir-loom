@@ -1,0 +1,65 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>Contact</span></p>
+    <span class="eyebrow">We reply within 1–2 working days</span>
+    <h1>Contact Us</h1>
+    <p class="lead">Questions about an order, an exchange, or a product? Write to us below — or check the quick answers first.</p>
+  </div>
+</section>
+
+<div class="container contact-layout">
+  <aside class="contact-info" aria-label="Help topics">
+    <div class="info-card">
+      <h2>Orders &amp; shipping</h2>
+      <p>Free shipping on orders above ₹999. Orders below that are charged a small delivery fee at checkout.</p>
+    </div>
+    <div class="info-card">
+      <h2>Exchanges &amp; returns</h2>
+      <p>Changed your mind? We offer an easy 7-day exchange policy on unused items in original packaging.</p>
+    </div>
+    <div class="info-card">
+      <h2>Payments</h2>
+      <p>All payments are 100% encrypted and secure. We never store your card details.</p>
+    </div>
+    <div class="info-card">
+      <h2>Authenticity</h2>
+      <p>Every craft product is certified genuine. If a product carries a certificate, a copy travels with your order.</p>
+    </div>
+  </aside>
+
+  <div class="contact-form-wrap">
+    @if (sent()) {
+      <div class="sent-box" role="status">
+        <h2>Message sent ✓</h2>
+        <p>Thanks for writing in, {{ form.name }}. We will reply to {{ form.email }} within 1–2 working days.</p>
+        <a class="btn btn--primary" routerLink="/shop">Continue shopping</a>
+      </div>
+    } @else {
+      <form class="contact-form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="c-name">Your name</label>
+          <input id="c-name" type="text" name="name" [(ngModel)]="form.name" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="c-email">Email address</label>
+          <input id="c-email" type="email" name="email" [(ngModel)]="form.email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="c-topic">Topic</label>
+          <select id="c-topic" name="topic" [(ngModel)]="form.topic">
+            @for (topic of topics; track topic) { <option [value]="topic">{{ topic }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-message">Message</label>
+          <textarea id="c-message" name="message" rows="5" [(ngModel)]="form.message" required
+                    placeholder="Tell us what you need help with…"></textarea>
+        </div>
+        @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+        <button type="submit" class="btn btn--primary">Send Message</button>
+      </form>
+    }
+  </div>
+</div>
+
+<app-perks-strip></app-perks-strip>

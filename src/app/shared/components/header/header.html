@@ -1,0 +1,73 @@
+<div class="offer-bar" [class.offer-bar--hidden]="scrolled()" aria-hidden="true">
+  <div class="offer-track">
+    <!-- list repeated twice so the marquee loop looks seamless -->
+    @for (offer of offers; track $index) { <span>{{ offer }}</span> }
+    @for (offer of offers; track $index) { <span>{{ offer }}</span> }
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header-inner">
+    <button class="icon-btn hamburger" type="button" (click)="toggleMenu()"
+            [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="15-11 home">
+      <span class="brand-mark">15-11</span>
+      <span class="brand-tag">Everything. Done Better.</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/shop" routerLinkActive="active">Shop</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="action-link" routerLink="/shop" aria-label="Shop all products">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span class="action-text">Search</span>
+      </a>
+      <a class="action-link" routerLink="/shop" aria-label="Your bag">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
+        <span class="action-text">Bag</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- category strip: scrollable on small screens, wraps on desktop -->
+  <nav class="cat-bar" aria-label="Shop by category">
+    <div class="container cat-bar-inner">
+      <button type="button" class="cat-link cat-link--all" (click)="shopCategory('all')">All</button>
+      @for (cat of categories; track cat.slug) {
+        <button type="button" class="cat-link" (click)="shopCategory(cat.slug)">{{ cat.name }}</button>
+      }
+    </div>
+  </nav>
+</header>
+
+<!-- slide-in menu for mobile / tablet -->
+<div class="mobile-menu" id="mobile-menu" [class.open]="menuOpen()">
+  <div class="mobile-menu-head">
+    <span class="brand-mark">15-11</span>
+    <button class="icon-btn close-btn" type="button" (click)="closeMenu()" aria-label="Close menu">✕</button>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a routerLink="/" (click)="closeMenu()">Home</a>
+    <a routerLink="/shop" (click)="closeMenu()">Shop All</a>
+    <a routerLink="/about" (click)="closeMenu()">About</a>
+    <a routerLink="/contact" (click)="closeMenu()">Contact</a>
+  </nav>
+  <p class="mobile-menu-label">Shop by category</p>
+  <div class="mobile-cats">
+    @for (cat of categories; track cat.slug) {
+      <button type="button" (click)="shopCategory(cat.slug)">{{ cat.name }}</button>
+    }
+  </div>
+  <p class="mobile-menu-note">Free shipping above ₹999 · Handcrafted in Kashmir</p>
+</div>
+@if (menuOpen()) {
+  <div class="menu-backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+}

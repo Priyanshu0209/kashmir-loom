@@ -1,0 +1,25 @@
+<section class="section section--sand" aria-label="What our customers say">
+  <div class="container">
+    <div class="t-head">
+      <span class="eyebrow">Word of mouth</span>
+      <h2>Loved by the people who wear it</h2>
+      <p class="lead">4.6 average across 6,000+ reviews — here is what a few of them said.</p>
+    </div>
+
+    <div class="t-grid">
+      @for (t of testimonials; track t.name) {
+        <figure class="t-card" appReveal>
+          <span class="t-stars" [attr.aria-label]="'Rated ' + t.rating + ' out of 5'">{{ stars(t.rating) }}</span>
+          <blockquote class="t-quote">&ldquo;{{ t.quote }}&rdquo;</blockquote>
+          <figcaption class="t-person">
+            <span class="t-avatar" aria-hidden="true">{{ initials(t.name) }}</span>
+            <span>
+              <span class="t-name">{{ t.name }} · {{ t.place }}</span>
+              <span class="t-bought">Bought: {{ t.bought }}</span>
+            </span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>

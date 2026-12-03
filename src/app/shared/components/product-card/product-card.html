@@ -1,0 +1,41 @@
+<article class="card" appReveal>
+  <a class="card-media" [routerLink]="['/product', product().slug]"
+     [attr.aria-label]="'View ' + product().name"
+     [style.background]="'linear-gradient(150deg,' + product().palette[0] + ',' + product().palette[1] + ')'">
+    @if (!imgFailed()) {
+      <img class="card-img" [src]="product().image" [alt]="product().name" loading="lazy"
+           (error)="imgFailed.set(true)">
+    } @else {
+      <span class="card-mono" aria-hidden="true">{{ monogram() }}</span>
+    }
+    @if (discount() > 0) {
+      <span class="badge badge--off">{{ discount() }}% Off</span>
+    }
+    @if (product().isNew) {
+      <span class="badge badge--new">New</span>
+    }
+    <button type="button" class="wish-btn" [class.active]="wishlisted()" (click)="toggleWishlist($event)"
+            [attr.aria-label]="(wishlisted() ? 'Remove ' : 'Add ') + product().name + ' to wishlist'"
+            [attr.aria-pressed]="wishlisted()">
+      <svg viewBox="0 0 24 24" width="18" height="18" [attr.fill]="wishlisted() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>
+    </button>
+    <span class="card-view">Quick View →</span>
+  </a>
+
+  <div class="card-body">
+    <div class="card-rating" [attr.aria-label]="'Rated ' + product().rating + ' out of 5'">
+      <span class="stars" aria-hidden="true">{{ stars(product().rating) }}</span>
+      <span class="reviews">{{ product().rating }} ({{ product().reviews }})</span>
+    </div>
+    <h3 class="card-name">
+      <a [routerLink]="['/product', product().slug]">{{ product().name }}</a>
+    </h3>
+    <p class="card-price">
+      <span class="price-now">{{ price() }}</span>
+      @if (discount() > 0) {
+        <span class="price-mrp">{{ mrp() }}</span>
+        <span class="price-off">{{ discount() }}% off</span>
+      }
+    </p>
+  </div>
+</article>

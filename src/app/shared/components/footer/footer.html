@@ -1,0 +1,47 @@
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <span class="brand-mark">15-11</span>
+      <p class="footer-tag">Everything. Done Better.</p>
+      <p>Refined menswear and womenswear, handcrafted in Kashmir and delivered across India.</p>
+      <p class="footer-note">Authentic certified products · Secure payments</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Shop links">
+      <h3>Shop</h3>
+      <ul>
+        @for (cat of topCategories; track cat.slug) {
+          <li><button type="button" class="footer-link" (click)="shopCategory(cat.slug)">{{ cat.name }}</button></li>
+        }
+        <li><a routerLink="/shop">View All Products</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Company links">
+      <h3>Company</h3>
+      <ul>
+        <li><a routerLink="/about">About Us</a></li>
+        <li><a routerLink="/contact">Contact</a></li>
+        <li><a routerLink="/shop">New Arrivals</a></li>
+        <li><a routerLink="/shop">Trending Now</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-col">
+      <h3>Good to know</h3>
+      <ul class="footer-facts">
+        <li>Free shipping on orders above ₹999</li>
+        <li>Easy 7-day exchange policy</li>
+        <li>New arrivals drop every Friday</li>
+        <li>Exclusive pricing for members</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© {{ year }} 15-11. All rights reserved.</p>
+      <p>Handcrafted in Kashmir, India</p>
+    </div>
+  </div>
+</footer>

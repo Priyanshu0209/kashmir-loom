@@ -1,0 +1,43 @@
+.lookbook { background: var(--ivory); padding-block: 72px; overflow: hidden; }
+@media (min-width: 1024px) { .lookbook { padding-block: 96px; } }
+
+.lookbook-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .lookbook-inner { grid-template-columns: 1.1fr 0.9fr; gap: 64px; }
+}
+
+/* overlapping photo pair — the smaller portrait sits on top of the main shot */
+.lookbook-media {
+  position: relative;
+  background: linear-gradient(150deg, #a03d2d, #e09a6c);
+  border-radius: 20px;
+  min-height: 340px;
+}
+.lookbook-main {
+  width: 100%; height: 100%;
+  min-height: 340px;
+  max-height: 560px;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+}
+.lookbook-side {
+  position: absolute;
+  right: -10px; bottom: -26px;
+  width: 42%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 6px solid var(--ivory);
+  box-shadow: var(--shadow-lift);
+}
+@media (min-width: 768px) { .lookbook-side { right: -22px; } }
+
+.lookbook-copy h2 { max-width: 18ch; }
+.lookbook-copy .lead { max-width: 48ch; margin-bottom: 26px; }
+.lookbook-ctas { display: flex; flex-wrap: wrap; gap: 12px; }

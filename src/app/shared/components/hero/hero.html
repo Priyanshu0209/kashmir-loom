@@ -1,0 +1,30 @@
+<section class="hero" aria-label="Welcome to 15-11">
+  <!-- full-bleed photo with a dark ink wash so the headline stays readable -->
+  @if (!imgFailed()) {
+    <img class="hero-img" [src]="heroImage" alt="" fetchpriority="high"
+         (error)="imgFailed.set(true)">
+  }
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow eyebrow--light">New Season 2026 · Handcrafted in Kashmir</span>
+      <h1>A New World of Clothing <span class="amp">&amp;</span> Accessories</h1>
+      <p class="hero-sub">Refined menswear and womenswear, crafted for every occasion. Everything. Done Better.</p>
+      <div class="hero-ctas">
+        <a class="btn btn--primary" routerLink="/shop">Shop New Arrivals</a>
+        <a class="btn btn--ghost-light" routerLink="/about">Our Kashmir Story</a>
+      </div>
+    </div>
+
+    <dl class="hero-stats">
+      @for (stat of stats; track stat.label) {
+        <div class="stat">
+          <dt class="sr-only">{{ stat.label }}</dt>
+          <dd class="stat-value">{{ stat.value }}</dd>
+          <dd class="stat-label">{{ stat.label }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
