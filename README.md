@@ -4,6 +4,9 @@ A redesign of [15-11.com](https://15-11.com/) ("Everything. Done Better."), buil
 
 **Author:** Priyanshu Pal
 
+**Live demo:** https://kashmir-loom.vercel.app/
+**Source code:** https://github.com/Priyanshu0209/kashmir-loom
+
 ---
 
 ## How to run it
@@ -18,7 +21,7 @@ npm start       # dev server — open http://localhost:4200
 To make a production build:
 
 ```bash
-npx ng build    # output goes to dist/15-11-redesign/browser
+npx ng build    # output goes to dist/kashmir-loom/browser
 ```
 
 That folder can be hosted on any static server. (If you host it from a sub-path instead of the domain root, build with `npx ng build --base-href /your-path/`.)
