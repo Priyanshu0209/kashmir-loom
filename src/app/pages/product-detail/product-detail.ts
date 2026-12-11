@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { discountPercent, formatINR, Product } from '../../core/models/product.model';
+import { CartService } from '../../core/services/cart.service';
 import { ProductService } from '../../core/services/product.service';
 import { ProductCard } from '../../shared/components/product-card/product-card';
 import { SectionHeading } from '../../shared/components/section-heading/section-heading';
@@ -13,6 +14,7 @@ import { SectionHeading } from '../../shared/components/section-heading/section-
 })
 export class ProductDetail {
   private productService = inject(ProductService);
+  private cart = inject(CartService);
   private route = inject(ActivatedRoute);
 
   product = signal<Product | undefined>(undefined);
@@ -63,8 +65,12 @@ export class ProductDetail {
   }
 
   addToBag(): void {
-    // no cart backend in this assignment — just confirm the action in the UI
+    const p = this.product();
+    if (!p) return;
+    // add with the size the user picked, then slide the bag open
+    this.cart.add(p, this.selectedSize(), this.quantity());
     this.added.set(true);
+    this.cart.openDrawer();
   }
 
   stars(rating: number): string {

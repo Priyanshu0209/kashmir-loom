@@ -79,8 +79,18 @@
 .action-link {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 10px; border-radius: 999px; font-weight: 600; font-size: 0.9rem;
+  background: none; border: 0; color: var(--ink);
 }
 .action-link:hover { background: var(--sand); color: var(--accent); }
+
+.bag-icon { position: relative; display: inline-flex; }
+.bag-badge {
+  position: absolute; top: -7px; right: -9px;
+  min-width: 18px; height: 18px; padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--accent); color: var(--white);
+  font-size: 0.68rem; font-weight: 700; line-height: 18px; text-align: center;
+}
 .action-text { display: none; }
 @media (min-width: 768px) { .action-text { display: inline; } }
 
@@ -93,7 +103,6 @@
 .hamburger span { display: block; width: 22px; height: 2px; background: var(--ink); border-radius: 2px; }
 @media (min-width: 1024px) { .hamburger { display: none; } }
 
-/* category strip */
 .cat-bar { border-top: 1px solid var(--line); background: var(--ivory); }
 .cat-bar-inner {
   display: flex;
@@ -116,7 +125,6 @@
   .cat-bar-inner { flex-wrap: wrap; overflow-x: visible; justify-content: center; }
 }
 
-/* mobile slide-in menu */
 .mobile-menu {
   position: fixed; inset: 0 auto 0 0;
   width: min(84vw, 330px);

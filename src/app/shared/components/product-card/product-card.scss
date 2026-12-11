@@ -82,3 +82,17 @@
 .price-now { font-size: 1.12rem; font-weight: 700; }
 .price-mrp { color: var(--muted); text-decoration: line-through; font-size: 0.9rem; }
 .price-off { color: var(--success); font-weight: 700; font-size: 0.86rem; }
+
+/* quick add button under the price */
+.card-add-btn {
+  margin-top: 10px;
+  min-height: 42px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.card-add-btn:hover { background: var(--accent); color: var(--white); }

@@ -37,5 +37,9 @@
         <span class="price-off">{{ discount() }}% off</span>
       }
     </p>
+    <button type="button" class="card-add-btn" (click)="addToBag($event)"
+            [attr.aria-label]="'Add ' + product().name + ' to bag'">
+      Add to Bag
+    </button>
   </div>
 </article>

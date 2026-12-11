@@ -1,6 +1,7 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { discountPercent, formatINR, Product } from '../../../core/models/product.model';
+import { CartService } from '../../../core/services/cart.service';
 import { Reveal } from '../../directives/reveal';
 
 @Component({
@@ -10,6 +11,8 @@ import { Reveal } from '../../directives/reveal';
   styleUrl: './product-card.scss',
 })
 export class ProductCard {
+  private cart = inject(CartService);
+
   product = input.required<Product>();
 
   wishlisted = signal(false);
@@ -26,6 +29,16 @@ export class ProductCard {
     event.preventDefault();
     event.stopPropagation();
     this.wishlisted.update(v => !v);
+  }
+
+  // quick add from the card itself — first size, and don't open the
+  // product page (the card click still does that)
+  addToBag(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const p = this.product();
+    this.cart.add(p, p.sizes[0]);
+    this.cart.openDrawer();
   }
 
   stars(rating: number): string {

@@ -26,14 +26,19 @@
     </nav>
 
     <div class="header-actions">
-      <a class="action-link" routerLink="/shop" aria-label="Shop all products">
+      <button class="action-link" type="button" (click)="openSearch()"
+              [attr.aria-expanded]="searchOpen()" aria-label="Search products">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <span class="action-text">Search</span>
-      </a>
-      <a class="action-link" routerLink="/shop" aria-label="Your bag">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
+      </button>
+      <button class="action-link" type="button" (click)="openBag()"
+              [attr.aria-label]="'Your bag, ' + cart.count() + ' items'">
+        <span class="bag-icon">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
+          @if (cart.count() > 0) { <span class="bag-badge">{{ cart.count() }}</span> }
+        </span>
         <span class="action-text">Bag</span>
-      </a>
+      </button>
     </div>
   </div>
 
@@ -71,3 +76,6 @@
 @if (menuOpen()) {
   <div class="menu-backdrop" (click)="closeMenu()" aria-hidden="true"></div>
 }
+
+<!-- search panel, opened from the Search button above -->
+<app-search-overlay [open]="searchOpen()" (closed)="searchOpen.set(false)"></app-search-overlay>

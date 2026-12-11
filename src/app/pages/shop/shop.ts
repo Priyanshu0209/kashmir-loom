@@ -25,9 +25,11 @@ export class Shop {
   maxPrice = signal<number>(6000);
 
   constructor() {
-    // header/footer category links land here with ?category=shawls etc.
+    // header/footer category links land here with ?category=shawls etc.,
+    // and the header search lands here with ?q=shawl when Enter is pressed
     this.route.queryParamMap.subscribe(params => {
       this.activeCategory.set(params.get('category') ?? 'all');
+      this.searchText.set(params.get('q') ?? '');
     });
   }
 
@@ -38,7 +40,16 @@ export class Shop {
     if (cat !== 'all') list = list.filter(p => p.category === cat);
 
     const q = this.searchText().trim().toLowerCase();
-    if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+    if (q) {
+      // match the product name or its category, so "shawl" and
+      // "shawls" both find the shawls
+      list = list.filter(p => {
+        const categoryName = this.productService.getCategory(p.category)?.name ?? '';
+        return p.name.toLowerCase().includes(q)
+          || p.category.includes(q)
+          || categoryName.toLowerCase().includes(q);
+      });
+    }
 
     list = list.filter(p => p.price <= this.maxPrice());
 
@@ -58,14 +69,23 @@ export class Shop {
   });
 
   pickCategory(slug: string): void {
-    // keep the URL shareable so a filtered view can be copied/bookmarked
-    this.router.navigate([], { relativeTo: this.route, queryParams: { category: slug } });
+    // keep the URL shareable so a filtered view can be copied/bookmarked;
+    // merge so an active ?q= search is not lost when switching category
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: slug },
+      queryParamsHandling: 'merge',
+    });
   }
 
   clearFilters(): void {
     this.searchText.set('');
     this.maxPrice.set(6000);
     this.sortBy.set('featured');
-    this.pickCategory('all');
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: 'all', q: null },
+      queryParamsHandling: 'merge',
+    });
   }
 }

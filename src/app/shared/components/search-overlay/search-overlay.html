@@ -1,0 +1,41 @@
+@if (open()) {
+  <div class="search-backdrop" (click)="close()" aria-hidden="true"></div>
+
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search products">
+    <div class="container">
+      <form class="search-form" (ngSubmit)="submitSearch()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input #searchInput class="search-input" type="search" name="q"
+               placeholder="Search shawls, kurtas, jewellery…"
+               aria-label="Search products"
+               [ngModel]="query()" (ngModelChange)="query.set($event)">
+        <button class="icon-btn close-btn" type="button" (click)="close()" aria-label="Close search">✕</button>
+      </form>
+
+      @if (query().trim()) {
+        @if (results().length > 0) {
+          <ul class="search-results">
+            @for (product of results(); track product.id) {
+              <li>
+                <button type="button" class="search-result" (click)="openProduct(product)">
+                  <span class="search-result-media"
+                        [style.background]="'linear-gradient(150deg,' + product.palette[0] + ',' + product.palette[1] + ')'">
+                    <img [src]="product.image" [alt]="product.name" loading="lazy" (error)="$any($event.target).style.display='none'">
+                  </span>
+                  <span class="search-result-info">
+                    <span class="search-result-name">{{ product.name }}</span>
+                    <span class="search-result-cat">{{ categoryName(product) }}</span>
+                  </span>
+                  <span class="search-result-price">{{ price(product) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="search-hint">Press Enter to see all results on the shop page</p>
+        } @else {
+          <p class="search-empty">No products found for "{{ query().trim() }}". Try "shawl", "kurta" or "watch".</p>
+        }
+      }
+    </div>
+  </div>
+}
