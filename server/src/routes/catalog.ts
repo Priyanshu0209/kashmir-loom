@@ -63,25 +63,30 @@ catalogRouter.get(
     if (query.minRating !== undefined) where.rating = { gte: query.minRating };
     if (query.inStock === 'true') where.variants = { some: { stock: { gt: 0 } } };
 
-    const total = await prisma.product.count({ where });
-
     // "discount" sorts by (mrp - price) / mrp, which Prisma cannot express
     // as an orderBy, so that one sort happens in code after fetching.
     // The catalogue is small; the other sorts stay in the database.
+    // Count and page fetch run together — on a serverless function every
+    // extra round trip to the database is time the shopper spends waiting.
+    let total: number;
     let products;
     if (query.sort === 'discount') {
       const all = await prisma.product.findMany({ where, include: productInclude });
+      total = all.length;
       all.sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp);
       products = all.slice((query.page - 1) * query.limit, query.page * query.limit);
     } else {
-      products = await prisma.product.findMany({
-        where,
-        include: productInclude,
-        // Default order keeps trending/new items first, like a shop home page.
-        orderBy: query.sort ? SORT_ORDERS[query.sort] : [{ isTrending: 'desc' }, { reviewCount: 'desc' }],
-        skip: (query.page - 1) * query.limit,
-        take: query.limit,
-      });
+      [total, products] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.product.findMany({
+          where,
+          include: productInclude,
+          // Default order keeps trending/new items first, like a shop home page.
+          orderBy: query.sort ? SORT_ORDERS[query.sort] : [{ isTrending: 'desc' }, { reviewCount: 'desc' }],
+          skip: (query.page - 1) * query.limit,
+          take: query.limit,
+        }),
+      ]);
     }
 
     res.json({

@@ -64,8 +64,10 @@ export class Home implements OnInit {
   private productService = inject(ProductService);
   private recentlyViewed = inject(RecentlyViewedService);
 
-  bestsellers = signal<Product[]>([]);
-  bestsellersLoading = signal(true);
+  // Show the built-in catalogue straight away so the home page never
+  // sits on a spinner waiting for the API; live data swaps in below.
+  bestsellers = signal<Product[]>(this.productService.getTrending().slice(0, 8));
+  bestsellersLoading = signal(false);
   newArrivals = this.productService.getNewArrivals().slice(0, 8);
   recent = this.recentlyViewed.products().slice(0, 4);
 
@@ -113,7 +115,7 @@ export class Home implements OnInit {
     });
     // poora catalogue ek baar — loom strip, safar aur
     // new arrivals sab isi se bante hain
-    this.productService.listProducts({ page: 1, limit: 50 }).subscribe(res => {
+    this.productService.listProducts({ page: 1, limit: 28 }).subscribe(res => {
       if (!res.fromApi || res.items.length === 0) return;
       this.onLoom.set(this.buildOnLoom(res.items));
       this.safar.set(this.buildSafar(res.items));
