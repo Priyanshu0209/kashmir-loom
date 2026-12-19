@@ -72,7 +72,7 @@ paymentRouter.post(
         where: { id: order.id },
         data: { paymentStatus: 'failed' },
       });
-      throw new ApiError(400, 'Payment verify nahi ho paya. Agar paise kat gaye hain to bank khud wapas kar dega; order se dobara try kar sakte ho.');
+      throw new ApiError(400, 'We could not verify this payment. If money was taken, your bank will return it on its own; you can try again from the order page.');
     }
 
     const paid = await prisma.order.update({
@@ -100,9 +100,9 @@ paymentRouter.post(
       where: { id: Number(req.params.id), userId: req.user!.id },
     });
     if (!order) throw new ApiError(404, 'Order not found');
-    if (order.paymentStatus === 'paid') throw new ApiError(400, 'Ye order pehle se paid hai');
-    if (order.status === 'cancelled') throw new ApiError(400, 'Cancelled order ka payment nahi ho sakta');
-    if (order.paymentMethod === 'COD') throw new ApiError(400, 'COD order ke paise delivery par dene hain');
+    if (order.paymentStatus === 'paid') throw new ApiError(400, 'This order is already paid');
+    if (order.status === 'cancelled') throw new ApiError(400, 'A cancelled order cannot be paid for');
+    if (order.paymentMethod === 'COD') throw new ApiError(400, 'Cash on Delivery orders are paid at your door');
 
     const razorpayOrder = await createRazorpayOrder(order.id, order.total);
     await prisma.order.update({

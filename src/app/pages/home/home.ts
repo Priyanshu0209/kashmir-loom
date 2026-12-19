@@ -44,14 +44,14 @@ interface SafarStop {
 // chhoti si haath-likhi note har karigar ke card par —
 // dukaan wale board jaisi, badi-badi baatein nahi
 const MAKER_NOTES: Record<string, string> = {
-  'Ghulam Nabi Dar': '18 din wali shawl inhi ki hai',
-  'Shabana Bano': 'Lucknow se, sui-dhaaga haath me',
-  'Hajira Begum': 'Anantnag ki bunai, sardi ke liye best',
-  'Mohd. Ashraf': 'kundan ek-ek karke baithate hain',
-  'Bilal Ahmad Wani': 'chamda wala kaam, silai haath ki',
-  'Farooq Ahmad Bhat': 'aari ki kadhai, kurton par jaan',
-  'Ghulam Rasool': 'zari border wali shawl inki',
-  'Zahoor Ahmad': 'pit loom par check bunte hain',
+  'Ghulam Nabi Dar': 'the 18-day shawl is his',
+  'Shabana Bano': 'Lucknow, needle always in hand',
+  'Hajira Begum': 'Anantnag weave, made for winter',
+  'Mohd. Ashraf': 'sets every kundan stone by hand',
+  'Bilal Ahmad Wani': 'leather work, stitched by hand',
+  'Farooq Ahmad Bhat': 'aari embroidery that lifts a kurta',
+  'Ghulam Rasool': 'the zari-border shawls are his',
+  'Zahoor Ahmad': 'weaves checks on a pit loom',
 };
 
 @Component({
@@ -176,7 +176,7 @@ export class Home implements OnInit {
       { place: 'Budgam', craft: 'Pit loom ke check', x: 108, y: 108 },
       { place: 'Pulwama', craft: 'Bacchon ke kurte', x: 178, y: 122 },
       { place: 'Anantnag', craft: 'Merino ki bunai', x: 232, y: 104 },
-      { place: 'Lucknow', craft: 'Chikankari kadhai', x: 420, y: 208 },
+      { place: 'Lucknow', craft: 'Chikankari embroidery', x: 420, y: 208 },
     ];
     return stops.map(s => ({ ...s, pieces: counts.get(s.place) ?? 0 }));
   }

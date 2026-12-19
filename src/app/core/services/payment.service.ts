@@ -67,7 +67,7 @@ export class PaymentService {
   ): Promise<RazorpaySuccess> {
     const loaded = await this.loadScript();
     if (!loaded || !window.Razorpay) {
-      throw new Error('Payment window khul nahi payi. Internet check karke dobara try karo.');
+      throw new Error('The payment window could not open. Check your connection and try again.');
     }
     return new Promise<RazorpaySuccess>((resolve, reject) => {
       const checkout = new window.Razorpay!({
@@ -75,7 +75,7 @@ export class PaymentService {
         amount: session.amount,
         currency: session.currency,
         name: 'Kashmir Loom',
-        description: 'Karigar ki dukaan se order',
+        description: 'Kashmir Loom order',
         order_id: session.razorpayOrderId,
         prefill: {
           name: customer.name ?? '',
@@ -85,7 +85,7 @@ export class PaymentService {
         theme: { color: '#9a3b26' },
         handler: (response: RazorpaySuccess) => resolve(response),
         modal: {
-          ondismiss: () => reject(new Error('Payment window band ho gayi. Order save hai, order page se dobara payment kar sakte ho.')),
+          ondismiss: () => reject(new Error('The payment window was closed. Your order is saved — you can pay again from the order page.')),
         },
       });
       checkout.open();

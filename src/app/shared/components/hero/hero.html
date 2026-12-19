@@ -1,22 +1,22 @@
-<section class="hero" aria-label="Karigar ki dukaan — Kashmir Loom">
+<section class="hero" aria-label="Kashmir Loom — made by named makers">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> Karigar ki dukaan · Srinagar se seedha aapke ghar</p>
-      <h1>Ye shawl <em>Ghulam Nabi Dar</em> ke haathon bani hai.</h1>
+      <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> From the makers' own workshops · Srinagar to your door</p>
+      <h1>This shawl was made by <em>Ghulam Nabi Dar</em>.</h1>
       <p class="hero-sub">
-        Dal Lake Pashmina — unke wooden loom par <strong>18 din</strong> lagi.
-        Hum beech wala hata kar seedha karigar se lete hain, isliye har piece par
-        banane wale ka naam, sheher aur din likha milta hai. Daam bhi saaf:
-        <strong>{{ price() }}</strong> <s style="margin-left:6px">{{ mrp() }}</s>, COD par ghar baithe.
+        The Dal Lake Pashmina spent <strong>18 days</strong> on his wooden loom.
+        We buy straight from the maker, with nobody in between, so every piece
+        carries the name, town and making time of the person who made it. The price is plain too:
+        <strong>{{ price() }}</strong> <s style="margin-left:6px">{{ mrp() }}</s>, with Cash on Delivery at your door.
       </p>
       <div class="hero-ctas">
-        <a class="btn btn--primary" [routerLink]="['/product', piece()?.slug ?? 'kashmiri-pashmina-shawl']">Ye shawl dekho — {{ price() }}</a>
-        <a class="btn btn--outline" routerLink="/shop" [queryParams]="{ search: 'Ghulam Nabi Dar' }">Ghulam bhai ki dukaan</a>
+        <a class="btn btn--primary" [routerLink]="['/product', piece()?.slug ?? 'kashmiri-pashmina-shawl']">See this shawl — {{ price() }}</a>
+        <a class="btn btn--outline" routerLink="/shop" [queryParams]="{ search: 'Ghulam Nabi Dar' }">More from Ghulam Nabi Dar</a>
       </div>
       <ul class="hero-facts">
-        <li><strong>28</strong> pieces, har ek par karigar ka naam</li>
-        <li><strong>7 sheher</strong> — Srinagar se Lucknow tak</li>
-        <li><strong>₹999+</strong> par shipping free, COD available</li>
+        <li><strong>28</strong> pieces, every one with its maker's name</li>
+        <li><strong>7 towns</strong> — Srinagar to Lucknow</li>
+        <li><strong>₹999+</strong> and above ships free, COD available</li>
       </ul>
     </div>
 
@@ -27,7 +27,7 @@
         } @else {
           <span class="polaroid-fallback">Dal Lake<br>Pashmina</span>
         }
-        <figcaption>Dal Lake Pashmina <span class="hand">— 18 din lage the</span></figcaption>
+        <figcaption>Dal Lake Pashmina <span class="hand">— 18 days in the making</span></figcaption>
       </figure>
 
       <div class="passport-ticket" role="note" aria-label="Craft Passport of the Dal Lake Pashmina Shawl">
@@ -36,15 +36,15 @@
           <span class="ticket-no">No. KL-001</span>
         </div>
         <dl>
-          <div><dt>Karigar</dt><dd>Ghulam Nabi Dar</dd></div>
-          <div><dt>Kala</dt><dd>Pashmina handloom</dd></div>
-          <div><dt>Jagah</dt><dd>Srinagar, Kashmir</dd></div>
-          <div><dt>Waqt</dt><dd>18 din, roz subah loom par</dd></div>
+          <div><dt>Maker</dt><dd>Ghulam Nabi Dar</dd></div>
+          <div><dt>Craft</dt><dd>Pashmina handloom</dd></div>
+          <div><dt>Place</dt><dd>Srinagar, Kashmir</dd></div>
+          <div><dt>Time</dt><dd>18 days, at the loom every morning</dd></div>
         </dl>
-        <span class="stamp" aria-hidden="true">Haath<br>ki bani</span>
+        <span class="stamp" aria-hidden="true">Hand<br>made</span>
       </div>
 
-      <p class="hero-note hand" aria-hidden="true">har piece ke saath aisi hi parchi jayegi →</p>
+      <p class="hero-note hand" aria-hidden="true">a card like this goes with every piece →</p>
     </div>
   </div>
 </section>

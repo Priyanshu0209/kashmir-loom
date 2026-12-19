@@ -55,12 +55,12 @@ export async function createRazorpayOrder(orderId: number, totalRupees: number):
       }),
     });
   } catch {
-    throw new ApiError(502, 'Payment service tak nahi pahunch paye. Order save hai, dobara try karo ya COD chuno.');
+    throw new ApiError(502, 'We could not reach the payment service. Your order is saved — try again, or choose Cash on Delivery.');
   }
   if (!response.ok) {
     // Razorpay ka error body log me bhi nahi — usme account details
     // ho sakti hain. Customer ko seedha sach batao.
-    throw new ApiError(502, 'Payment shuru nahi ho paya. Order save hai, dobara try karo ya COD chuno.');
+    throw new ApiError(502, 'The payment could not be started. Your order is saved — try again, or choose Cash on Delivery.');
   }
   const body = (await response.json()) as RazorpayOrder;
   return body;

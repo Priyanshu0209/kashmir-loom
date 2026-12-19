@@ -96,12 +96,12 @@
               <span class="passport-stamp" aria-hidden="true">{{ passport.origin }}</span>
             </div>
             <dl class="passport-grid">
-              <div><dt>Karigar</dt><dd><a class="text-link" [routerLink]="['/shop']" [queryParams]="{ search: passport.maker }">{{ passport.maker }}</a></dd></div>
+              <div><dt>Maker</dt><dd><a class="text-link" [routerLink]="['/shop']" [queryParams]="{ search: passport.maker }">{{ passport.maker }}</a></dd></div>
               <div><dt>Technique</dt><dd>{{ passport.craft }}</dd></div>
               <div><dt>From</dt><dd>{{ passport.origin }}</dd></div>
               <div><dt>Time taken</dt><dd>{{ passport.makingDays }} {{ passport.makingDays === 1 ? 'day' : 'days' }} of handwork</dd></div>
             </dl>
-            <p class="passport-note">ye parchi har piece ke saath parcel me jayegi</p>
+            <p class="passport-note">this card travels in the parcel with every piece</p>
           </section>
         }
 

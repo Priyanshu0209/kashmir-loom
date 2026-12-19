@@ -2,7 +2,7 @@
   <div class="container">
     <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/cart">Your Bag</a> / <span>Checkout</span></p>
     <h1>Checkout</h1>
-    <p class="lead">Address bharo, payment chuno — UPI/card se abhi, ya cash jab order ghar aaye.</p>
+    <p class="lead">Add your address, pick how to pay — UPI or card now, or cash when the order reaches your door.</p>
   </div>
 </section>
 
@@ -45,7 +45,7 @@
     </section>
 
     <section class="card-box" aria-labelledby="payment-heading">
-      <h2 id="payment-heading">Payment kaise karoge?</h2>
+      <h2 id="payment-heading">How would you like to pay?</h2>
       <div class="payment-list" role="radiogroup" aria-label="Payment method">
         @for (option of paymentOptions; track option.value) {
           <label class="payment-option" [class.active]="paymentMethod() === option.value">
@@ -57,15 +57,15 @@
               <small>{{ option.hint }}</small>
             </span>
             @if (option.value !== 'COD' && onlineEnabled() === false) {
-              <span class="payment-soon">jald aa raha hai</span>
+              <span class="payment-soon">coming soon</span>
             }
           </label>
         }
       </div>
       @if (onlineEnabled() === false) {
-        <p class="payment-note">Online payment (UPI/card) abhi setup ho raha hai. Abhi Cash on Delivery se order karo — paise tab dena jab saaman ghar aa jaye.</p>
+        <p class="payment-note">Online payment (UPI/card) is still being set up. Order with Cash on Delivery for now — you pay when the parcel reaches your door.</p>
       } @else if (onlineEnabled()) {
-        <p class="payment-note">Online payment Razorpay ki surakshit window me hoga. Card/UPI details humari site par kabhi nahi aati.</p>
+        <p class="payment-note">Online payment opens in Razorpay's secure window. Your card and UPI details never touch this site.</p>
       }
     </section>
   </div>
@@ -107,13 +107,13 @@
         <dt>Shipping</dt>
         <dd>@if (cart.shipping() === 0) { <span class="free">Free</span> } @else { {{ money(cart.shipping()) }} }</dd>
       </div>
-      <div class="row row--total"><dt>{{ paymentMethod() === 'COD' ? 'Delivery par dene hain' : 'Abhi dene hain' }}</dt><dd>{{ money(cart.total()) }}</dd></div>
+      <div class="row row--total"><dt>{{ paymentMethod() === 'COD' ? 'To pay on delivery' : 'To pay now' }}</dt><dd>{{ money(cart.total()) }}</dd></div>
     </dl>
 
     <button type="button" class="btn btn--primary btn--block" (click)="placeOrder()"
             [disabled]="placing() || cart.items().length === 0">
       @if (placing()) { <span class="spinner" aria-hidden="true"></span> Placing your order… }
-      @else { {{ paymentMethod() === 'COD' ? 'Order karo' : 'Payment karo' }} · {{ money(cart.total()) }} }
+      @else { {{ paymentMethod() === 'COD' ? 'Place order' : 'Pay now' }} · {{ money(cart.total()) }} }
     </button>
     <p class="summary-note">
       By placing this order you agree to our <a class="text-link" routerLink="/terms">Terms</a> and

@@ -96,13 +96,13 @@
               <dt>Shipping</dt>
               <dd>@if (o.shipping === 0) { <span class="free">Free</span> } @else { {{ money(o.shipping) }} }</dd>
             </div>
-            <div class="row row--total"><dt>{{ o.paymentMethod === 'COD' ? 'Delivery par dene hain' : (o.paymentStatus === 'paid' ? 'Paid' : 'Payment baki hai') }}</dt><dd>{{ money(o.total) }}</dd></div>
+            <div class="row row--total"><dt>{{ o.paymentMethod === 'COD' ? 'To pay on delivery' : (o.paymentStatus === 'paid' ? 'Paid' : 'Payment pending') }}</dt><dd>{{ money(o.total) }}</dd></div>
           </dl>
           @if (needsPayment()) {
             <button type="button" class="btn btn--primary btn--block" [disabled]="paying()" (click)="payNow()">
-              {{ paying() ? 'Payment khul raha hai…' : 'Abhi payment karo · ' + money(o.total) }}
+              {{ paying() ? 'Opening payment…' : 'Pay now · ' + money(o.total) }}
             </button>
-            <p class="help-note">Payment adhura reh gaya tha. Yahan se dobara kar sakte ho — order aur saaman waisa ka waisa hai.</p>
+            <p class="help-note">This payment was left unfinished. You can complete it from here — your order and items are exactly as they were.</p>
           }
         </section>
 

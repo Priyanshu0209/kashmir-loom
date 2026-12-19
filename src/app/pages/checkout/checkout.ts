@@ -44,11 +44,11 @@ export class Checkout implements OnInit {
   // payment options asli dukaan jaise; online Razorpay se chalega,
   // keys setup na hon to server mana kar dega aur hum sach bata denge
   paymentOptions: { value: PaymentMethod; title: string; hint: string }[] = [
-    { value: 'UPI', title: 'UPI', hint: 'GPay, PhonePe, Paytm — kisi bhi UPI app se turant payment' },
-    { value: 'CARD', title: 'Debit / Credit Card', hint: 'Visa, Mastercard, RuPay — Razorpay ki surakshit window me' },
-    { value: 'NETBANKING', title: 'NetBanking', hint: 'Apne bank se seedha payment' },
-    { value: 'WALLET', title: 'Wallet', hint: 'Paytm, Mobikwik aur dusre wallets' },
-    { value: 'COD', title: 'Cash on Delivery', hint: 'Paise tab do jab order ghar aa jaye. Cash ya UPI, dono chalega.' },
+    { value: 'UPI', title: 'UPI', hint: 'GPay, PhonePe, Paytm — pay instantly from any UPI app' },
+    { value: 'CARD', title: 'Debit / Credit Card', hint: 'Visa, Mastercard, RuPay — in Razorpay\'s secure window' },
+    { value: 'NETBANKING', title: 'NetBanking', hint: 'Pay straight from your bank' },
+    { value: 'WALLET', title: 'Wallet', hint: 'Paytm, Mobikwik and other wallets' },
+    { value: 'COD', title: 'Cash on Delivery', hint: 'Pay when the order reaches your door. Cash or UPI, either works.' },
   ];
   paymentMethod = signal<PaymentMethod>('COD');
   onlineEnabled = signal<boolean | null>(null);
@@ -119,7 +119,7 @@ export class Checkout implements OnInit {
       return;
     }
     if (this.paymentMethod() !== 'COD' && this.onlineEnabled() === false) {
-      this.error.set('Online payment abhi setup ho raha hai, isliye abhi usse order nahi hoga. Cash on Delivery chuno — paise ghar par dena, koi advance nahi.');
+      this.error.set('Online payment is still being set up, so it cannot take this order yet. Choose Cash on Delivery — pay at your door, nothing in advance.');
       return;
     }
     this.placing.set(true);
@@ -184,7 +184,7 @@ export class Checkout implements OnInit {
         phone,
       });
       await firstValueFrom(this.payments.verify(success));
-      this.toast.success('Payment ho gaya. Order confirm hai.');
+      this.toast.success('Payment done. Your order is confirmed.');
     } catch (err) {
       // window band / fail — order save hai, wahi se retry hoga
       this.toast.info(errorMessage(err));

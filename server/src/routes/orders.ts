@@ -284,7 +284,7 @@ orderRouter.post(
         throw new ApiError(400, `An order that is ${existing.status} cannot be cancelled`);
       }
       if (existing.paymentStatus === 'paid' && existing.paymentMethod !== 'COD') {
-        throw new ApiError(400, 'Paid online order yahan se cancel nahi hoga — refund ke liye humse baat karo, paise wapas usi account me jayenge.');
+        throw new ApiError(400, 'A paid online order cannot be cancelled from here — talk to us about a refund and the money will go back to the same account.');
       }
 
       // Put the stock back, then mark cancelled — same transaction.

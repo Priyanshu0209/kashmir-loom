@@ -17,7 +17,7 @@
     @if (outOfStock()) {
       <span class="badge badge--out">Out of Stock</span>
     } @else if (product().craftPassport; as passport) {
-      <span class="badge badge--days">{{ passport.makingDays }} din ki mehnat</span>
+      <span class="badge badge--days">{{ passport.makingDays }} days of work</span>
     }
     <button type="button" class="wish-btn" [class.active]="wishlisted()" (click)="toggleWishlist($event)"
             [attr.aria-label]="(wishlisted() ? 'Remove ' : 'Add ') + product().name + ' to wishlist'"

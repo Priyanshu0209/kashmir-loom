@@ -67,7 +67,7 @@ export class OrderDetail implements OnInit {
     const order = this.order();
     if (!order) return '';
     if (order.paymentMethod === 'COD') {
-      return order.paymentStatus === 'paid' ? 'Cash on Delivery — paid' : 'Cash on Delivery — delivery par dene hain';
+      return order.paymentStatus === 'paid' ? 'Cash on Delivery — paid' : 'Cash on Delivery — pay at your door';
     }
     const method = { UPI: 'UPI', CARD: 'Card', NETBANKING: 'NetBanking', WALLET: 'Wallet' }[order.paymentMethod] ?? order.paymentMethod;
     return order.paymentStatus === 'paid' ? `${method} — payment ho gaya` : `${method} — payment baki hai`;
@@ -85,7 +85,7 @@ export class OrderDetail implements OnInit {
         phone: order.address?.phone,
       });
       await firstValueFrom(this.payments.verify(success));
-      this.toast.success('Payment ho gaya. Order confirm hai.');
+      this.toast.success('Payment done. Your order is confirmed.');
       this.load();
     } catch (err) {
       this.toast.info(errorMessage(err));
