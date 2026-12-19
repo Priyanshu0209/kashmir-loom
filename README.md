@@ -1,105 +1,124 @@
-# 15-11 Website Redesign — Angular
+# Kashmir Loom — a better 15-11 storefront, with a real backend
 
-A redesign of [15-11.com](https://15-11.com/) ("Everything. Done Better."), built by me with **Angular + TypeScript** as a fully responsive storefront. I kept the original brand, content and categories, and rebuilt the layout, navigation and shopping flow.
+I was given [15-11.com](https://15-11.com/) to study and asked to build
+something better in my own way, not a copy of it. The first version was
+only a frontend. This version is a full store: an Angular shop in front
+and a Node.js API with a proper database behind it, so accounts, carts
+and orders actually work end to end.
 
 **Author:** Priyanshu Pal
 
 **Live demo:** https://kashmir-loom.vercel.app/
 **Source code:** https://github.com/Priyanshu0209/kashmir-loom
 
----
+One honest note about the live demo: the frontend is hosted on Vercel,
+but the backend is not hosted yet, so on the live link you can browse
+the whole catalogue (the shop falls back to its built-in product list
+when the API is unreachable) while login and checkout need the backend
+running. Run both locally, as below, and everything works.
 
 ## How to run it
 
-You need Node.js (I used Node 24) and npm.
+You need Node.js (I used Node 24) and npm. Two terminals:
 
 ```bash
-npm install     # install dependencies
-npm start       # dev server — open http://localhost:4200
+# Terminal 1 — backend API on http://localhost:4000
+cd server
+cp .env.example .env
+npm install
+npm run db:setup   # creates the local database and seeds 28 products
+npm run dev
+
+# Terminal 2 — Angular frontend on http://localhost:4200
+npm install
+npm start
 ```
 
-To make a production build:
+Local development uses SQLite, so there is no database server to set up.
+For production the same models run on Postgres — `server/README.md`
+explains the switch, the environment variables, and how to deploy the
+API (Render/Railway) with a hosted Postgres (Neon/Supabase).
+
+Seeded accounts for trying it out (development only — change them
+before deploying anywhere real):
+
+| Account | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@15-11.local` | `Admin@123` |
+| Demo customer | `demo@15-11.local` | `Demo@123` |
+
+Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
+
+## What the shop does
+
+- **Browse** — home, shop with filters (category, search, price, rating,
+  in-stock, sorting) that live in the URL, category pages, search
+  results, product pages with size-wise stock, a pincode delivery
+  estimate, reviews, related products and recently viewed.
+- **Buy** — guest cart that merges into your account when you log in,
+  wishlist, address book, coupon codes, cash-on-delivery checkout.
+  Prices and stock are always re-checked on the server, so a tampered
+  request cannot change what an order costs.
+- **Track** — order list and an order page with the
+  placed → confirmed → shipped → delivered timeline, and cancellation
+  while the order is still early.
+- **Admin API** — dashboard stats, product create/edit/remove, stock
+  updates and order status changes, behind an admin role.
+- The usual pages too: about, contact (messages are saved), FAQ,
+  shipping/returns, privacy, terms and a proper 404.
+
+Every page has loading, empty and error states, and the layout is
+checked at 320, 375, 768, 1024 and 1440 px with no sideways scrolling.
+
+## How it is put together
+
+```
+src/            Angular frontend (standalone components, lazy routes)
+  app/core/     API client, auth, cart, wishlist, orders, toasts
+  app/pages/    home, shop, product, cart, checkout, account, orders...
+  app/shared/   header, footer, product card, search, cart drawer
+server/         Express + TypeScript API
+  src/routes/   auth, catalogue, cart, account, orders, admin
+  prisma/       schema (SQLite local / Postgres prod) and seed data
+  tests/        API integration tests
+  scripts/      end-to-end flow check and the 200-user load test
+```
+
+A few decisions I made along the way:
+
+- **The catalogue has a fallback.** If the API is down, browsing still
+  works from the product list built into the frontend, with a small
+  honest notice. Account and checkout actions never pretend to succeed —
+  they tell you the server could not be reached.
+- **Money is integer rupees** everywhere, and shipping is free above
+  ₹999, otherwise ₹79. The frontend and backend share that rule.
+- **Passwords use scrypt** from Node's crypto module. I started with
+  bcryptjs, but the pure-JS hashing blocked the whole server for about
+  180 ms per login, which showed up badly in load testing.
+- **The catalogue is cached for 15 seconds** in memory and cleared
+  whenever a product or stock changes. Checkout never reads the cache;
+  it re-reads prices and stock inside the database transaction.
+
+## Testing
 
 ```bash
-npx ng build    # output goes to dist/kashmir-loom/browser
+cd server && npm test                    # 30 API integration tests
+node server/scripts/e2e-flow.mjs         # register -> checkout -> admin
+node server/scripts/load-test.mjs        # 200 virtual shoppers, 30s
+npx ng build                             # production frontend build
 ```
 
-That folder can be hosted on any static server. (If you host it from a sub-path instead of the domain root, build with `npx ng build --base-href /your-path/`.)
-
----
-
-## What the site has
-
-| Page | Route | What is on it |
-|---|---|---|
-| Home | `/` | Full-bleed photo hero, perks strip, photo category tiles, a sideways-scrolling Bestsellers rail, the Kashmir craft story (with a weaver photo), a Wedding Edit lookbook banner, New Arrivals, customer testimonials, newsletter signup |
-| Shop | `/shop` | Full catalogue with category filters, search, max-price slider and sorting. Accepts `?category=shawls` style links from the header/footer |
-| Product | `/product/:slug` | Breadcrumb, size + quantity selection, live price total, highlights, trust points, related products |
-| About | `/about` | Brand story, values, journey timeline |
-| Contact | `/contact` | Help cards + a validated contact form |
-
-All 14 real categories from the original site are here: Shirts, Kurtas, Shawls, Ethnic, Formal, Casual, Winter, Western, Accessories, Jewellery, Bags, Kids, Footwear, Watches — with 28 products, prices in ₹, MRP and discount % (calculated from MRP, not stored twice).
-
-## Project structure
-
-```
-src/app/
-  core/
-    models/product.model.ts      — Product & Category types, discount/price helpers
-    services/product.service.ts  — all catalogue data + queries (trending, new, related…)
-  shared/components/
-    header/          — sticky header, offers marquee, category bar, mobile hamburger menu
-    footer/          — footer with shop/company links
-    hero/            — full-bleed photo banner with headline, two CTAs and a stats strip
-    perks-strip/     — Free Shipping / Easy Returns / Secure Payment / Authentic Products
-    category-grid/   — the 14 category photo tiles
-    product-card/    — one reusable card (photo, badges, rating, wishlist, price block)
-    section-heading/ — consistent section titles with optional "view all" link
-    lookbook-banner/ — "The Wedding Edit" editorial banner with two photos
-    testimonials/    — customer review cards
-    newsletter-cta/  — member signup section with validation
-  shared/directives/
-    reveal.ts        — scroll-in fade/slide animation (IntersectionObserver)
-  pages/
-    home/  shop/  product-detail/  about/  contact/
-  app.routes.ts      — the five routes + wildcard redirect home
-  app.ts / app.html  — root component: header + router-outlet + footer
-src/styles.scss      — my design system (colour tokens, type scale, buttons, breakpoints)
-```
-
-I used standalone components throughout, and signals for component state (menu open/close, filters, wishlist, quantity). The header, footer and product card are used on every page, so nothing is copy-pasted between pages.
-
-## Design decisions (the short version)
-
-The full analysis is in the assignment's `Website_Analysis.md`. The main calls I made:
-
-- **One strong photo hero instead of a repeating slider.** The original repeated the same text slide four times. I replaced it with a single full-bleed fashion photo, the headline over it, two clear buttons (Shop New Arrivals / Our Kashmir Story) and a stats strip along the bottom. The page flow is also re-organised end to end — categories as photo tiles, bestsellers in a sideways rail, a craft story with a real weaver photo, an editorial lookbook banner and customer testimonials. It is a new layout, not the old one with new colours.
-- **Real photos everywhere.** Every product and category has a proper photo (see the note below), cards zoom the photo slightly on hover, and there is a "Quick View" bar and a wishlist heart on every card. Sections fade/slide in gently as you scroll, using a small IntersectionObserver directive I wrote — no animation library.
-- **Categories moved into the header area.** On the original site I kept hunting for them. Now they are one tap away on every page, and on mobile they sit behind a hamburger menu plus a scrollable strip.
-- **Perks moved up.** Free shipping / returns / secure payment / authenticity now sit right under the hero — trust first, products second.
-- **Shop page got real filters.** Category chips, search, a price slider and sorting. With 14 categories, scrolling alone was not working.
-- **One card design everywhere.** Same badge positions, same price block (price, MRP strike-through, % off in green), ratings added.
-- **Colours and fonts.** Ivory background, deep ink text, one maroon accent for anything clickable or discounted — it fits the Kashmiri craft identity. Playfair Display for headings, Inter for body text. If the fonts cannot load, the site falls back to Georgia/system fonts and still looks fine.
-
-## Responsive approach
-
-Mobile-first SCSS, with the four breakpoints from the brief:
-
-| Device | Width | What changes |
-|---|---|---|
-| Mobile | 320–767px | Hamburger menu, product grids 2 per row (1 per row under 360px), stacked shop filters |
-| Tablet | 768–1023px | Grids 3 per row, perks 2×2, header actions get text labels |
-| Laptop | 1024–1439px | Full nav appears, grids 4 per row, shop gets a sticky filter sidebar |
-| Desktop | 1440px+ | Same layout, wider container padding, larger hero |
-
-I checked 320px specifically — no horizontal scrolling anywhere (`overflow-x: hidden` on the body as a safety net, and every grid uses flexible tracks).
+The load test mixes browsing, search, cart and checkout with
+human-like pauses. Last local run: 6,535 requests, 0 errors, p50
+26 ms, p95 713 ms, 306 completed checkouts — on SQLite, on the same
+machine that was generating the load. The first run was much worse;
+the fixes (cache, WAL mode, queued single connection, scrypt, saner
+rate limits) are noted in `server/README.md`.
 
 ## A note on the photos
 
-The company did not provide me their product photo library, so the photos on this site are free stock photos (from Unsplash, Pexels and similar free libraries) that I picked to match each product and category — a pashmina still-life for the shawl, a loom photo for the craft story, and so on. The URLs live in the data model (`image` field in `product.service.ts`), so when the real product photos are available, swapping them in is a data change, not a code change. Every image is lazy-loaded (except the hero), has alt text, and if a photo ever fails to load the card quietly falls back to the product's colour tint instead of showing a broken-image box.
-
-## Notes
-
-- No backend: the catalogue lives in `ProductService`, forms validate on the client and confirm in the UI.
-- No third-party UI libraries — just Angular, TypeScript and hand-written SCSS, as the brief asked.
-- Semantic HTML (header/nav/main/section/article/footer), one `h1` per page, alt/aria labels on interactive elements, and a per-page title through the router.
+The company did not share their product photo library, so product
+photos point to free stock photos that match each item. If a photo
+ever fails to load, the card falls back to the product's colour tint
+instead of a broken-image box. Swapping in real photos later is a data
+change, not a code change.
