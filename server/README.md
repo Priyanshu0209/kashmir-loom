@@ -60,9 +60,9 @@ Full interactive docs: **`/api-docs`** (Swagger UI), raw spec at
 | Method & path | Auth | Purpose |
 | --- | --- | --- |
 | `GET /health` | – | Health check, database connectivity included (503 if DB is down) |
-| `GET /makers` | – | Karigar list with dukaan stats (`place, page, limit`) |
-| `GET /makers/:slug` | – | One karigar + their products |
-| `GET /places` | – | Places the catalogue comes from (Safar map) |
+| `GET /makers` | – | Maker list with workshop stats (`place, page, limit`) |
+| `GET /makers/:slug` | – | One maker + their products |
+| `GET /places` | – | Places the catalogue comes from (journey map) |
 | `GET /categories` | – | Categories with product counts |
 | `GET /products` | – | List: `search, category, minPrice, maxPrice, minRating, inStock, sort (price-asc/price-desc/discount/rating/newest/popular), page, limit` |
 | `GET /products/:slug` | – | Product detail |
@@ -90,7 +90,7 @@ Full interactive docs: **`/api-docs`** (Swagger UI), raw spec at
 | `GET /orders` | 🔒 | Your orders |
 | `GET /orders/:id` | 🔒 | One order (yours, or any order for admin) |
 | `POST /orders/:id/cancel` | 🔒 | Cancel a placed/confirmed order (restocks) |
-| `GET /payments/config` | – | Online payment on/off + Razorpay key id (secret kabhi nahi) |
+| `GET /payments/config` | – | Online payment on/off + Razorpay key id (never the secret) |
 | `POST /payments/verify` | 🔒 | Verify Razorpay signature, mark order paid |
 | `POST /payments/orders/:id/retry` | 🔒 | Fresh Razorpay order for an unpaid online order |
 | `POST /payments/webhook` | Razorpay | `payment.captured` / `payment.failed`, signature-verified, idempotent |
@@ -151,38 +151,38 @@ Design choices worth knowing:
 - **Catalogue reads are cached 15s** and cleared on any successful write;
   checkout always re-reads price and stock from the database.
 
-## Online payment (Razorpay) — keys kaise lagayein
+## Online payment (Razorpay) — how to add the keys
 
-Checkout par UPI, card, netbanking, wallet aur COD — sab options dikhte
-hain. Jab tak Razorpay keys setup nahi hoti, online option sach bata
-deta hai ("setup ho raha hai") aur COD chalta rehta hai. Jhoothi
-payment success kabhi nahi dikhti.
+Checkout shows UPI, card, netbanking, wallet and Cash on Delivery.
+Until Razorpay keys are set up, the online options say so plainly
+("still being set up") and COD keeps working. A payment is never
+shown as successful unless it really went through.
 
-Keys lagane ke steps (Priyanshu ke liye):
+Steps to add the keys:
 
-1. [razorpay.com](https://razorpay.com) par account banao (business
-   details + bank account lagega; pehle **test mode** me try kar sakte ho).
-2. Dashboard → **Settings → API Keys** → test keys generate karo.
-   `Key Id` aur `Key Secret` milega — secret sirf ek baar dikhta hai,
-   kahin safe likh lo, code/chat me kabhi mat daalo.
-3. Dashboard → **Settings → Webhooks** → naya webhook banao:
+1. Create an account at [razorpay.com](https://razorpay.com)
+   (business details and a bank account are needed; try **test
+   mode** first).
+2. Dashboard → **Settings → API Keys** → generate test keys. You get
+   a `Key Id` and `Key Secret` — the secret is shown only once, so
+   keep it somewhere safe and never put it in code or chat.
+3. Dashboard → **Settings → Webhooks** → add a webhook:
    URL `https://kashmir-loom.vercel.app/api/v1/payments/webhook`,
-   events `payment.captured` aur `payment.failed`, aur ek secret
-   rakho (khud ka banaya hua lamba random shabd).
-4. Vercel project → **Settings → Environment Variables** me ye teen
-   daalo (Production + Preview): `RAZORPAY_KEY_ID`,
+   events `payment.captured` and `payment.failed`, with a secret of
+   your own (a long random string).
+4. In the Vercel project → **Settings → Environment Variables**, add
+   these three (Production + Preview): `RAZORPAY_KEY_ID`,
    `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
-5. Redeploy karo. Checkout par online payment apne aap chalu ho
-   jayega — `GET /api/v1/payments/config` me `onlineEnabled: true`
-   dikhega.
-6. Test mode me Razorpay ke test UPI/card se ek order karke dekho,
-   phir live keys se badal do (step 2 me live keys alag milti hain).
+5. Redeploy. Online payment switches on by itself at checkout —
+   `GET /api/v1/payments/config` will show `onlineEnabled: true`.
+6. Place one order in test mode with Razorpay's test UPI/card, then
+   swap in the live keys (generated separately in step 2).
 
-Payment ka hisaab server par rehta hai: Razorpay order hamare order
-total se banta hai, checkout ke baad signature
-`HMAC_SHA256(order_id|payment_id, secret)` verify hota hai tabhi
-order paid hota hai, aur webhook bhi signature + event-id se
-idempotent hai — Razorpay dobara bheje to kuch dobara nahi hota.
+The money side stays on the server: the Razorpay order is created
+from our order total, and after checkout the signature
+`HMAC_SHA256(order_id|payment_id, secret)` must verify before the
+order is marked paid. The webhook is idempotent by signature and
+event id, so a Razorpay retry changes nothing twice.
 
 ## Production: switching to Postgres
 

@@ -20,7 +20,7 @@ export function requireRazorpay(): void {
   if (!razorpay.enabled) {
     throw new ApiError(
       503,
-      'Online payment abhi setup ho raha hai. Abhi ke liye Cash on Delivery chuno — paise ghar par dena.',
+      'Online payment is still being set up. Choose Cash on Delivery for now — pay at your door.',
     );
   }
 }

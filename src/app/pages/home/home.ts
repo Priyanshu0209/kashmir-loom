@@ -108,7 +108,7 @@ export class Home implements OnInit {
         slowestDays: m.slowestDays,
         fromPrice: m.fromPrice != null ? formatINR(m.fromPrice) : '',
         initials: m.name.split(' ').filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join(''),
-        note: m.note || MAKER_NOTES[m.name] || `${m.origin} se, haath ka kaam`,
+        note: m.note || MAKER_NOTES[m.name] || `from ${m.origin}, made by hand`,
       })));
     });
     // poora catalogue ek baar — loom strip, safar aur
@@ -141,7 +141,7 @@ export class Home implements OnInit {
           slowestDays: Math.max(...items.map(i => i.craftPassport?.makingDays ?? 0)),
           fromPrice: formatINR(Math.min(...items.map(i => i.price))),
           initials: name.split(' ').filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join(''),
-          note: MAKER_NOTES[name] ?? `${passport.origin} se, haath ka kaam`,
+          note: MAKER_NOTES[name] ?? `from ${passport.origin}, made by hand`,
         };
       })
       .sort((a, b) => b.slowestDays - a.slowestDays || b.pieces - a.pieces)
@@ -172,7 +172,7 @@ export class Home implements OnInit {
     }
     const stops: Omit<SafarStop, 'pieces'>[] = [
       { place: 'Srinagar', craft: 'Pashmina, aari, kundan', x: 150, y: 62 },
-      { place: 'Baramulla', craft: 'Linen aur flannel', x: 84, y: 40 },
+      { place: 'Baramulla', craft: 'Linen and flannel', x: 84, y: 40 },
       { place: 'Budgam', craft: 'Pit loom ke check', x: 108, y: 108 },
       { place: 'Pulwama', craft: 'Bacchon ke kurte', x: 178, y: 122 },
       { place: 'Anantnag', craft: 'Merino ki bunai', x: 232, y: 104 },

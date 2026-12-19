@@ -183,8 +183,8 @@ async function upsertMaker(maker: string, craft: string, origin: string) {
       name: maker,
       craft,
       place: origin,
-      bio: `${maker} ${origin} se hain aur ${craft.toLowerCase()} ka kaam karte hain.`,
-      note: `${origin} se, haath ka kaam`,
+      bio: `${maker} is from ${origin} and works at ${craft.toLowerCase()}.`,
+      note: `from ${origin}, made by hand`,
     },
     update: { craft: craft || undefined, place: origin || undefined },
   });

@@ -126,7 +126,7 @@ describe('online payment (Razorpay)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ address, paymentMethod: 'UPI', total: 1 }); // tampered total bhi bheja
     expect(res.status).toBe(503);
-    expect(res.body.error).toMatch(/setup|COD/);
+    expect(res.body.error).toMatch(/set up|Cash on Delivery/);
 
     const cart = await api.get('/api/v1/cart').set('Authorization', `Bearer ${token}`);
     expect(cart.body.items).toHaveLength(1); // cart gaya nahi

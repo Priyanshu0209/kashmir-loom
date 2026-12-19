@@ -250,16 +250,16 @@ export const openApiSpec = {
       post: { summary: 'Cancel your order (placed/confirmed only, restocks)', security: [{ bearerAuth: [] }], responses: { 200: ok('Cancelled order'), 400: errorResponse } },
     },
     '/makers': {
-      get: { summary: 'Karigar list with dukaan stats (place filter, paginated)', responses: { 200: ok('Makers') } },
+      get: { summary: 'Maker list with workshop stats (place filter, paginated)', responses: { 200: ok('Makers') } },
     },
     '/makers/{slug}': {
-      get: { summary: 'One karigar with their products', responses: { 200: ok('Maker'), 404: errorResponse } },
+      get: { summary: 'One maker with their products', responses: { 200: ok('Maker'), 404: errorResponse } },
     },
     '/places': {
-      get: { summary: 'Places the catalogue comes from (Safar map)', responses: { 200: ok('Places') } },
+      get: { summary: 'Places the catalogue comes from (journey map)', responses: { 200: ok('Places') } },
     },
     '/payments/config': {
-      get: { summary: 'Online payment on/off + Razorpay key id (secret kabhi nahi)', responses: { 200: ok('Payment config') } },
+      get: { summary: 'Online payment on/off + Razorpay key id (never the secret)', responses: { 200: ok('Payment config') } },
     },
     '/payments/verify': {
       post: {

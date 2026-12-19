@@ -69,12 +69,13 @@ Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
   carries its maker, technique, origin and making time. It is in the
   database schema, the seed data and the search index, not painted on
   the frontend.
-- **Karigar ki Dukaan** — the home page opens with a maker, not a
-  banner: who wove the piece, how many days it took, what it costs.
+- **The makers' workshops** — the home page opens with a maker, not
+  a banner: who wove the piece, how many days it took, what it costs.
   Makers are real database rows with their own API (`/makers`,
-  `/makers/:slug`), there is an "abhi loom par" strip of pieces
-  currently being made, and a Safar map from Srinagar/Lucknow to
-  your door — tap a place to see what comes from there.
+  `/makers/:slug`), there is an "on the loom right now" strip of
+  pieces currently being made, and a journey map from
+  Srinagar/Lucknow to your door — tap a place to see what comes
+  from there.
 - **Buy** — guest cart that merges into your account when you log in,
   wishlist, address book, coupon codes, and checkout with UPI, card,
   netbanking, wallet (Razorpay) or cash on delivery. Prices and stock
