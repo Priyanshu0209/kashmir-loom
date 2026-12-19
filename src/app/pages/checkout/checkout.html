@@ -1,0 +1,111 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/cart">Your Bag</a> / <span>Checkout</span></p>
+    <h1>Checkout</h1>
+    <p class="lead">Delivery address, then pay in cash when your order arrives.</p>
+  </div>
+</section>
+
+<div class="container checkout-layout">
+  <div class="checkout-main">
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+
+    <section class="card-box" aria-labelledby="delivery-heading">
+      <h2 id="delivery-heading">Delivery Address</h2>
+
+      @if (savedAddresses().length > 0) {
+        <div class="saved-list" role="radiogroup" aria-label="Saved addresses">
+          @for (address of savedAddresses(); track address.id) {
+            <button type="button" class="saved-card" role="radio"
+                    [class.active]="selectedAddressId() === '' + address.id"
+                    [attr.aria-checked]="selectedAddressId() === '' + address.id"
+                    (click)="useSavedAddress(address)">
+              <strong>{{ address.fullName }}</strong>
+              <span>{{ address.line1 }}@if (address.line2) {, {{ address.line2 }}}, {{ address.city }}, {{ address.state }} — {{ address.pincode }}</span>
+              <span>{{ address.phone }}</span>
+            </button>
+          }
+          <button type="button" class="saved-card saved-card--new" role="radio"
+                  [class.active]="selectedAddressId() === 'new'"
+                  [attr.aria-checked]="selectedAddressId() === 'new'"
+                  (click)="useNewAddress()">
+            <strong>+ Use a new address</strong>
+          </button>
+        </div>
+      }
+
+      <app-address-form [form]="form" idPrefix="checkout"></app-address-form>
+
+      @if (selectedAddressId() === 'new') {
+        <label class="save-toggle">
+          <input type="checkbox" [ngModel]="saveAddress()" (ngModelChange)="saveAddress.set($event)">
+          Save this address to my account
+        </label>
+      }
+    </section>
+
+    <section class="card-box" aria-labelledby="payment-heading">
+      <h2 id="payment-heading">Payment</h2>
+      <label class="payment-option">
+        <input type="radio" name="payment" value="COD" checked>
+        <span>
+          <strong>Cash on Delivery</strong>
+          <small>Pay in cash or UPI when your order is delivered. No advance payment needed.</small>
+        </span>
+      </label>
+      <p class="payment-note">Online payment options are being added. For now every order is Cash on Delivery.</p>
+    </section>
+  </div>
+
+  <aside class="summary card-box" aria-label="Order summary">
+    <h2>Order Summary</h2>
+    <ul class="summary-items">
+      @for (item of cart.items(); track item.key) {
+        <li>
+          <span class="summary-item-name">{{ item.productName }} <small>({{ item.size }}) × {{ item.quantity }}</small></span>
+          <strong>{{ money(item.unitPrice * item.quantity) }}</strong>
+        </li>
+      }
+    </ul>
+
+    @if (cart.coupon(); as coupon) {
+      <p class="coupon-applied">
+        Coupon <strong>{{ coupon.code }}</strong> applied
+        <button type="button" class="text-link coupon-remove" (click)="cart.removeCoupon()">Remove</button>
+      </p>
+    } @else {
+      <form class="coupon-form" (ngSubmit)="applyCoupon()">
+        <label class="sr-only" for="checkout-coupon">Coupon code</label>
+        <input class="input" id="checkout-coupon" type="text" name="coupon"
+               placeholder="Coupon code" autocomplete="off"
+               [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event)">
+        <button type="submit" class="btn btn--outline" [disabled]="applyingCoupon()">
+          {{ applyingCoupon() ? 'Checking…' : 'Apply' }}
+        </button>
+      </form>
+    }
+
+    <dl class="summary-rows">
+      <div class="row"><dt>Subtotal</dt><dd>{{ money(cart.subtotal()) }}</dd></div>
+      @if (cart.couponDiscount() > 0) {
+        <div class="row"><dt>Coupon discount</dt><dd class="saving">− {{ money(cart.couponDiscount()) }}</dd></div>
+      }
+      <div class="row">
+        <dt>Shipping</dt>
+        <dd>@if (cart.shipping() === 0) { <span class="free">Free</span> } @else { {{ money(cart.shipping()) }} }</dd>
+      </div>
+      <div class="row row--total"><dt>Total to pay on delivery</dt><dd>{{ money(cart.total()) }}</dd></div>
+    </dl>
+
+    <button type="button" class="btn btn--primary btn--block" (click)="placeOrder()"
+            [disabled]="placing() || cart.items().length === 0">
+      @if (placing()) { <span class="spinner" aria-hidden="true"></span> Placing your order… }
+      @else { Place Order · {{ money(cart.total()) }} }
+    </button>
+    <p class="summary-note">
+      By placing this order you agree to our <a class="text-link" routerLink="/terms">Terms</a> and
+      <a class="text-link" routerLink="/shipping-returns">shipping &amp; returns policy</a>.
+    </p>
+    <a class="btn btn--outline btn--block" routerLink="/cart">Back to Bag</a>
+  </aside>
+</div>

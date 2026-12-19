@@ -1,0 +1,40 @@
+/* toasts sit bottom-centre on phones, bottom-right on wider screens,
+   above the drawers so action feedback is never hidden */
+.toast-stack {
+  position: fixed; z-index: 120;
+  left: 16px; right: 16px; bottom: 16px;
+  display: grid; gap: 10px; justify-items: center;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .toast-stack { left: auto; right: 24px; bottom: 24px; justify-items: end; }
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 11px;
+  width: min(100%, 420px);
+  background: var(--ink); color: var(--ivory);
+  border-radius: 14px; padding: 13px 14px 13px 16px;
+  box-shadow: var(--shadow-lift);
+  animation: toast-in 0.25s ease;
+}
+.toast p { margin: 0; font-size: 0.93rem; font-weight: 500; flex: 1; }
+.toast-icon {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem;
+  background: var(--success); color: var(--white);
+}
+.toast--error .toast-icon { background: var(--accent); }
+.toast--info .toast-icon { background: var(--saffron); color: var(--ink); }
+.toast-close {
+  flex: 0 0 auto; width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--ivory); font-size: 0.95rem;
+}
+.toast-close:hover { background: rgba(250, 247, 242, 0.16); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

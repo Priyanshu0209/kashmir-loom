@@ -1,0 +1,92 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>Your Account</span></p>
+    <h1>Namaste, {{ auth.firstName() || 'friend' }}</h1>
+    <p class="lead">Your profile, saved addresses and order history.</p>
+  </div>
+</section>
+
+<div class="container account-layout">
+  <nav class="account-nav card-box" aria-label="Account sections">
+    <a routerLink="/orders">Your Orders</a>
+    <a routerLink="/wishlist">Wishlist @if (wishlist.count() > 0) { ({{ wishlist.count() }}) }</a>
+    <a routerLink="/cart">Your Bag @if (cart.count() > 0) { ({{ cart.count() }}) }</a>
+    <a routerLink="/shop">Continue Shopping</a>
+    <button type="button" class="logout-btn" (click)="logout()">Sign Out</button>
+  </nav>
+
+  <div class="account-main">
+    <section class="card-box" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">Profile</h2>
+      @if (profileLoading()) {
+        <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading your profile…</p>
+      } @else if (auth.user(); as user) {
+        @if (profileError()) {
+          <div class="notice" role="status">
+            <p>We could not refresh your profile just now, so this may be slightly out of date.</p>
+          </div>
+        }
+        <dl class="profile-rows">
+          <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+          <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+          @if (user.phone) { <div><dt>Phone</dt><dd>{{ user.phone }}</dd></div> }
+          @if (auth.isAdmin()) { <div><dt>Account type</dt><dd>Store admin</dd></div> }
+        </dl>
+      }
+    </section>
+
+    <section class="card-box" aria-labelledby="addresses-heading">
+      <div class="section-row">
+        <h2 id="addresses-heading">Saved Addresses</h2>
+        @if (!formOpen()) {
+          <button type="button" class="btn btn--outline btn--small" (click)="startAdd()">+ Add Address</button>
+        }
+      </div>
+
+      @if (addressesLoading()) {
+        <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading addresses…</p>
+      } @else if (addressesError()) {
+        <div class="notice" role="alert">
+          <p>{{ addressesError() }}</p>
+          <button type="button" class="btn btn--outline btn--small" (click)="loadAddresses()">Retry</button>
+        </div>
+      } @else if (addressList().length === 0 && !formOpen()) {
+        <p class="muted-note">No saved addresses yet. Add one and checkout becomes one tap.</p>
+      } @else {
+        <ul class="address-list">
+          @for (address of addressList(); track address.id) {
+            <li class="address-card">
+              <strong>{{ address.fullName }}</strong>
+              @if (address.isDefault) { <span class="status-pill status-pill--delivered">Default</span> }
+              <p>{{ address.line1 }}@if (address.line2) {, {{ address.line2 }}},<br>
+                 {{ address.city }}, {{ address.state }} — {{ address.pincode }}</p>
+              <p>{{ address.phone }}</p>
+              <div class="address-actions">
+                <button type="button" class="btn btn--outline btn--small" (click)="startEdit(address)">Edit</button>
+                <button type="button" class="btn btn--danger btn--small"
+                        [disabled]="deletingId() === address.id" (click)="deleteAddress(address)">
+                  {{ deletingId() === address.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (formOpen()) {
+        <form class="address-form" (ngSubmit)="saveAddress()" novalidate>
+          <h3>{{ editingId() != null ? 'Edit address' : 'Add a new address' }}</h3>
+          @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
+          <app-address-form [form]="form" idPrefix="account"></app-address-form>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner" aria-hidden="true"></span> Saving… }
+              @else { Save Address }
+            </button>
+            <button type="button" class="btn btn--outline" (click)="cancelForm()">Cancel</button>
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+</div>

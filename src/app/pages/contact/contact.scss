@@ -45,3 +45,6 @@
   text-align: center; box-shadow: var(--shadow-card);
 }
 .sent-box p { color: var(--ink-soft); max-width: 46ch; margin-inline: auto; }
+
+.info-card a { display: inline-flex; align-items: center; min-height: 42px; margin-top: 8px; }
+.sent-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }

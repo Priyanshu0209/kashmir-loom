@@ -1,0 +1,47 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>{{ page.title }}</span></p>
+    <span class="eyebrow">{{ page.eyebrow }}</span>
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.intro }}</p>
+  </div>
+</section>
+
+<div class="container info-wrap">
+  @if (pageKey === 'faq') {
+    <!-- native details/summary: keyboard and screen-reader friendly for free -->
+    <div class="faq-list">
+      @for (section of page.sections; track section.heading) {
+        <details class="faq-item card-box">
+          <summary>{{ section.heading }}</summary>
+          @for (paragraph of section.paragraphs; track paragraph) { <p>{{ paragraph }}</p> }
+          @if (section.bullets) {
+            <ul>@for (bullet of section.bullets; track bullet) { <li>{{ bullet }}</li> }</ul>
+          }
+        </details>
+      }
+    </div>
+  } @else {
+    <article class="info-body">
+      @for (section of page.sections; track section.heading) {
+        <section>
+          <h2>{{ section.heading }}</h2>
+          @for (paragraph of section.paragraphs; track paragraph) { <p>{{ paragraph }}</p> }
+          @if (section.bullets) {
+            <ul>@for (bullet of section.bullets; track bullet) { <li>{{ bullet }}</li> }</ul>
+          }
+        </section>
+      }
+    </article>
+  }
+
+  <nav class="info-links" aria-label="More help pages">
+    <a routerLink="/faq">FAQ</a>
+    <a routerLink="/shipping-returns">Shipping &amp; Returns</a>
+    <a routerLink="/privacy">Privacy Policy</a>
+    <a routerLink="/terms">Terms of Use</a>
+    <a routerLink="/contact">Contact Us</a>
+  </nav>
+</div>
+
+<app-perks-strip></app-perks-strip>

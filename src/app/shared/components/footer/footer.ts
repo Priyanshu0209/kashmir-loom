@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 import { ProductService } from '../../../core/services/product.service';
 
 @Component({
@@ -10,12 +11,8 @@ import { ProductService } from '../../../core/services/product.service';
 })
 export class Footer {
   private productService = inject(ProductService);
-  private router = inject(Router);
+  auth = inject(AuthService);
 
   year = new Date().getFullYear();
   topCategories = this.productService.getCategories().slice(0, 7);
-
-  shopCategory(slug: string): void {
-    this.router.navigate(['/shop'], { queryParams: { category: slug } });
-  }
 }

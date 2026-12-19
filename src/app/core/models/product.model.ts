@@ -1,26 +1,34 @@
 /**
  * Domain models for the 15-11 storefront.
- * All catalogue data is strongly typed here and served
- * through ProductService — components never use raw literals.
+ * Catalogue data comes from the API when it is reachable and from the
+ * built-in list in ProductService when it is not — both are shaped
+ * into these types, so components never deal with raw API payloads.
  */
 
-export type CategorySlug =
-  | 'shirts' | 'kurtas' | 'shawls' | 'ethnic' | 'formal' | 'casual'
-  | 'winter' | 'western' | 'accessories' | 'jewellery' | 'bags'
-  | 'kids' | 'footwear' | 'watches';
+/** Category slug, e.g. "shawls". Kept open because the API owns the list. */
+export type CategorySlug = string;
 
 export interface Category {
   slug: CategorySlug;
   name: string;
   blurb: string;
-  /** [from, to] gradient stops — kept as a soft tint behind the photo / fallback if it fails */
+  /** [from, to] gradient stops — a soft tint behind the photo / fallback if it fails */
   palette: [string, string];
-  /** Category photo (free stock library, hotlinked — see README notes) */
+  /** Category photo */
   image: string;
+  /** How many products the category has, when the API tells us */
+  productCount?: number;
+}
+
+/** One size of a product and how many pieces are left, from the API. */
+export interface ProductVariant {
+  id: string | number;
+  size: string;
+  stock: number;
 }
 
 export interface Product {
-  id: number;
+  id: number | string;
   slug: string;
   name: string;
   category: CategorySlug;
@@ -28,7 +36,7 @@ export interface Product {
   price: number;
   /** MRP in INR (before discount) */
   mrp: number;
-  rating: number;       // 0–5
+  rating: number;       // 0-5
   reviews: number;
   isNew: boolean;
   isTrending: boolean;
@@ -36,8 +44,13 @@ export interface Product {
   highlights: string[];
   sizes: string[];
   palette: [string, string];
-  /** Product photo (free stock library, hotlinked — see README notes) */
+  /** Product photo */
   image: string;
+  /** Size-wise stock from the API. Absent for the built-in catalogue,
+   *  where we honestly do not know stock levels. */
+  variants?: ProductVariant[];
+  /** Total stock from the API, when it sends one. */
+  stock?: number;
 }
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'discount' | 'rating';
@@ -50,5 +63,11 @@ export function discountPercent(product: Product): number {
 
 /** Format an INR amount the Indian way, e.g. 1299 -> "₹1,299". */
 export function formatINR(amount: number): string {
-  return '₹' + amount.toLocaleString('en-IN');
+  return '₹' + Math.round(amount).toLocaleString('en-IN');
+}
+
+/** Star row for a rating, e.g. 4 -> "★★★★☆". */
+export function starRow(rating: number): string {
+  const full = Math.min(5, Math.max(0, Math.round(rating)));
+  return '★'.repeat(full) + '☆'.repeat(5 - full);
 }

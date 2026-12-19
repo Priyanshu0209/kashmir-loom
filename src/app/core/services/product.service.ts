@@ -1,12 +1,18 @@
-import { Injectable } from '@angular/core';
-import { Category, Product } from '../models/product.model';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Category, discountPercent, Product, ProductVariant, SortOption } from '../models/product.model';
+import { Review } from '../models/shop.model';
+import { ApiError, ApiService } from './api.service';
 
-// All the catalogue data lives here for now (no backend in this assignment).
-// Prices are in rupees, mrp is the strike-through price shown on the site.
-// Photos: the company never gave me their product photo library, so the image
-// URLs point to free stock photos (Unsplash/Pexels and similar free libraries)
-// that match each product. If a photo ever fails to load, the card falls back
-// to the product's palette tint, so nothing ever renders as a broken box.
+// The built-in catalogue. It is the fallback that keeps browsing
+// (home, shop, search, product pages) working on the public site
+// while no backend is hosted yet: every catalogue call tries the API
+// first and quietly uses this list when the API cannot be reached.
+// Prices are in rupees, mrp is the strike-through price shown on the
+// site. Photos point to free stock photos that match each product;
+// if a photo ever fails to load, cards fall back to the palette tint,
+// so nothing ever renders as a broken box.
 
 const CATEGORIES: Category[] = [
   { slug: 'shirts',    name: 'Shirts',      blurb: 'Crisp cottons & everyday classics',   palette: ['#7a4b2a', '#c99a5b'], image: 'https://a.storyblok.com/f/238293/1590x1800/32e7723e64/linen-beautiful-4.jpg' },
@@ -112,8 +118,40 @@ const PRODUCTS: Product[] = [
     highlights: ['Genuine leather', 'Reversible belt buckle', 'RFID-safe wallet lining', 'Gift box included'], sizes: ['32', '34', '36', '38'], palette: ['#4a3220', '#96683e'], image: 'https://5.imimg.com/data5/TF/ID/NX/SELLER-96942137/set-1404-brn-1000x1000.jpg' },
 ];
 
+/** Filters the shop / search pages can ask for. Mirrors the API query. */
+export interface ProductQuery {
+  search?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  inStock?: boolean;
+  sort?: SortOption;
+  page?: number;
+  limit?: number;
+}
+
+/** One page of products. `fromApi` is false when the fallback list was used. */
+export interface ProductPage {
+  items: Product[];
+  total: number;
+  page: number;
+  totalPages: number;
+  fromApi: boolean;
+}
+
+interface ApiProductPage {
+  items: Record<string, unknown>[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
+  private api = inject(ApiService);
+
+  // ---- built-in catalogue (instant, offline-safe) -------------------
 
   getCategories(): Category[] {
     return CATEGORIES;
@@ -145,7 +183,7 @@ export class ProductService {
 
   // "You may also like" — same category first, then other trending items
   getRelated(product: Product, count = 4): Product[] {
-    const sameCategory = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id);
+    const sameCategory = PRODUCTS.filter(p => p.category === product.category && p.slug !== product.slug);
     const others = PRODUCTS.filter(p => p.category !== product.category && p.isTrending);
     return [...sameCategory, ...others].slice(0, count);
   }
@@ -153,4 +191,225 @@ export class ProductService {
   countByCategory(slug: string): number {
     return PRODUCTS.filter(p => p.category === slug).length;
   }
+
+  /** Name/category text search over the built-in list (search overlay). */
+  searchLocal(query: string, limit = 6): Product[] {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return PRODUCTS.filter(p => this.matchesSearch(p, q)).slice(0, limit);
+  }
+
+  // ---- API-first calls with catalogue fallback ----------------------
+  // Browsing must never break on the public site, so each of these
+  // falls back to the built-in list when the API is unreachable and
+  // says so via `fromApi`, letting pages show a subtle honest note.
+
+  listProducts(query: ProductQuery): Observable<ProductPage> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 12;
+    return this.api
+      .get<ApiProductPage>('/products', {
+        search: query.search,
+        category: query.category,
+        minPrice: query.minPrice,
+        maxPrice: query.maxPrice,
+        minRating: query.minRating,
+        inStock: query.inStock ? 'true' : undefined,
+        sort: query.sort && query.sort !== 'featured' ? query.sort : undefined,
+        page,
+        limit,
+      }, 4500)
+      .pipe(
+        map(res => ({
+          items: (res.items ?? []).map(item => this.normaliseProduct(item)),
+          total: res.total ?? (res.items ?? []).length,
+          page: res.page ?? page,
+          totalPages: res.totalPages ?? 1,
+          fromApi: true,
+        })),
+        catchError(() => of(this.filterLocal(query, page, limit))),
+      );
+  }
+
+  getCategoriesAsync(): Observable<{ items: Category[]; fromApi: boolean }> {
+    return this.api.get<{ items: Record<string, unknown>[] }>('/categories', undefined, 4500).pipe(
+      map(res => ({ items: (res.items ?? []).map(c => this.normaliseCategory(c)), fromApi: true })),
+      catchError(() => of({ items: CATEGORIES, fromApi: false })),
+    );
+  }
+
+  /**
+   * One product. A real 404 from the API means the product is gone,
+   * so we only fall back when the API could not be reached at all.
+   */
+  getProductDetail(slug: string): Observable<{ product: Product | undefined; fromApi: boolean }> {
+    return this.api.get<Record<string, unknown>>(`/products/${encodeURIComponent(slug)}`, undefined, 4500).pipe(
+      map(raw => ({ product: this.normaliseProduct(unwrap(raw, 'product')), fromApi: true })),
+      catchError((err: unknown) => {
+        if (err instanceof ApiError && err.status === 404) {
+          return of({ product: undefined, fromApi: true });
+        }
+        return of({ product: this.getProduct(slug), fromApi: false });
+      }),
+    );
+  }
+
+  getRelatedAsync(product: Product, count = 4): Observable<{ items: Product[]; fromApi: boolean }> {
+    return this.api
+      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(product.slug)}/related`, undefined, 4500)
+      .pipe(
+        map(res => ({
+          items: (res.items ?? []).map(item => this.normaliseProduct(item)).slice(0, count),
+          fromApi: true,
+        })),
+        catchError(() => of({ items: this.getRelated(product, count), fromApi: false })),
+      );
+  }
+
+  /** Bestsellers for the home rail — top rated from the API, trending locally. */
+  getBestsellers(count = 8): Observable<{ items: Product[]; fromApi: boolean }> {
+    return this.listProducts({ sort: 'rating', page: 1, limit: count }).pipe(
+      map(page => page.fromApi
+        ? { items: page.items, fromApi: true }
+        : { items: this.getTrending().slice(0, count), fromApi: false }),
+    );
+  }
+
+  // ---- reviews (no local fallback data — pages say so honestly) -----
+
+  getReviews(slug: string): Observable<Review[]> {
+    return this.api
+      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(slug)}/reviews`, undefined, 6000)
+      .pipe(map(res => (res.items ?? []).map(r => this.normaliseReview(r))));
+  }
+
+  postReview(slug: string, rating: number, title: string, comment: string): Observable<Review> {
+    return this.api
+      .post<Record<string, unknown>>(`/products/${encodeURIComponent(slug)}/reviews`, { rating, title, comment })
+      .pipe(map(raw => this.normaliseReview(unwrap(raw, 'review'))));
+  }
+
+  // ---- local filtering, same rules the API applies ------------------
+
+  private filterLocal(query: ProductQuery, page: number, limit: number): ProductPage {
+    let list = [...PRODUCTS];
+    if (query.category && query.category !== 'all') {
+      list = list.filter(p => p.category === query.category);
+    }
+    const q = (query.search ?? '').trim().toLowerCase();
+    if (q) list = list.filter(p => this.matchesSearch(p, q));
+    if (query.minPrice != null) list = list.filter(p => p.price >= query.minPrice!);
+    if (query.maxPrice != null) list = list.filter(p => p.price <= query.maxPrice!);
+    if (query.minRating != null) list = list.filter(p => p.rating >= query.minRating!);
+    // the built-in list has no stock data, so "in stock only" cannot
+    // honestly filter anything out here — everything listed is buyable
+
+    switch (query.sort) {
+      case 'price-asc': list.sort((a, b) => a.price - b.price); break;
+      case 'price-desc': list.sort((a, b) => b.price - a.price); break;
+      case 'discount': list.sort((a, b) => discountPercent(b) - discountPercent(a)); break;
+      case 'rating': list.sort((a, b) => b.rating - a.rating); break;
+      default: break; // featured = catalogue order
+    }
+
+    const total = list.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
+    return {
+      items: list.slice((safePage - 1) * limit, safePage * limit),
+      total,
+      page: safePage,
+      totalPages,
+      fromApi: false,
+    };
+  }
+
+  private matchesSearch(product: Product, q: string): boolean {
+    const categoryName = this.getCategory(product.category)?.name ?? '';
+    return product.name.toLowerCase().includes(q)
+      || product.category.toLowerCase().includes(q)
+      || categoryName.toLowerCase().includes(q)
+      || product.description.toLowerCase().includes(q);
+  }
+
+  // ---- API payload -> our models ------------------------------------
+  // Kept forgiving: the catalogue should render even if the API omits
+  // a decorative field like the palette or sends category as an object.
+
+  private normaliseProduct(raw: Record<string, unknown>): Product {
+    const local = typeof raw['slug'] === 'string' ? this.getProduct(raw['slug']) : undefined;
+    const categoryRaw = raw['category'];
+    const category = typeof categoryRaw === 'string'
+      ? categoryRaw
+      : String((categoryRaw as Record<string, unknown> | null)?.['slug'] ?? local?.category ?? '');
+    const variants = Array.isArray(raw['variants'])
+      ? (raw['variants'] as Record<string, unknown>[]).map<ProductVariant>(v => ({
+          id: (v['id'] as string | number) ?? String(v['size'] ?? ''),
+          size: String(v['size'] ?? ''),
+          stock: Number(v['stock'] ?? 0),
+        }))
+      : undefined;
+    const palette = Array.isArray(raw['palette']) && raw['palette'].length >= 2
+      ? [String(raw['palette'][0]), String(raw['palette'][1])] as [string, string]
+      : (local?.palette ?? this.getCategory(category)?.palette ?? ['#8c2f39', '#d98a94']);
+    return {
+      id: (raw['id'] as string | number) ?? local?.id ?? String(raw['slug'] ?? ''),
+      slug: String(raw['slug'] ?? ''),
+      name: String(raw['name'] ?? local?.name ?? ''),
+      category,
+      price: Number(raw['price'] ?? local?.price ?? 0),
+      mrp: Number(raw['mrp'] ?? local?.mrp ?? raw['price'] ?? 0),
+      rating: Number(raw['rating'] ?? local?.rating ?? 0),
+      reviews: Number(raw['reviews'] ?? local?.reviews ?? 0),
+      isNew: Boolean(raw['isNew'] ?? local?.isNew ?? false),
+      isTrending: Boolean(raw['isTrending'] ?? local?.isTrending ?? false),
+      description: String(raw['description'] ?? local?.description ?? ''),
+      highlights: Array.isArray(raw['highlights'])
+        ? (raw['highlights'] as unknown[]).map(String)
+        : (local?.highlights ?? []),
+      sizes: Array.isArray(raw['sizes']) && raw['sizes'].length
+        ? (raw['sizes'] as unknown[]).map(String)
+        : (variants?.map(v => v.size) ?? local?.sizes ?? ['One Size']),
+      palette,
+      image: String(raw['image'] ?? local?.image ?? ''),
+      variants,
+      stock: raw['stock'] != null ? Number(raw['stock']) : undefined,
+    };
+  }
+
+  private normaliseCategory(raw: Record<string, unknown>): Category {
+    const slug = String(raw['slug'] ?? '');
+    const local = this.getCategory(slug);
+    const palette = Array.isArray(raw['palette']) && raw['palette'].length >= 2
+      ? [String(raw['palette'][0]), String(raw['palette'][1])] as [string, string]
+      : (local?.palette ?? ['#8c2f39', '#d98a94']);
+    return {
+      slug,
+      name: String(raw['name'] ?? local?.name ?? slug),
+      blurb: String(raw['blurb'] ?? raw['description'] ?? local?.blurb ?? ''),
+      palette,
+      image: String(raw['image'] ?? local?.image ?? ''),
+      productCount: raw['productCount'] != null
+        ? Number(raw['productCount'])
+        : (raw['count'] != null ? Number(raw['count']) : undefined),
+    };
+  }
+
+  private normaliseReview(raw: Record<string, unknown>): Review {
+    const user = raw['user'] as Record<string, unknown> | undefined;
+    return {
+      id: (raw['id'] as string | number) ?? Math.random().toString(36).slice(2),
+      authorName: String(raw['authorName'] ?? raw['name'] ?? user?.['name'] ?? 'Verified buyer'),
+      rating: Number(raw['rating'] ?? 0),
+      title: raw['title'] ? String(raw['title']) : undefined,
+      comment: String(raw['comment'] ?? raw['text'] ?? raw['body'] ?? ''),
+      createdAt: raw['createdAt'] ? String(raw['createdAt']) : undefined,
+    };
+  }
+}
+
+/** Some endpoints wrap the payload ({ product: {...} }), some do not. */
+function unwrap(raw: Record<string, unknown>, key: string): Record<string, unknown> {
+  const inner = raw?.[key];
+  return inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : raw;
 }

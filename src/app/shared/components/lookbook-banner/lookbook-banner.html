@@ -14,8 +14,8 @@
       <h2>The Wedding Edit — dressed by hand, worn with pride.</h2>
       <p class="lead">Sherwanis, silk kurtas, kundan sets and pashminas that took weeks on a loom — put together for the season of celebrations. Shot as a story, not a catalogue.</p>
       <div class="lookbook-ctas">
-        <a class="btn btn--primary" routerLink="/shop" [queryParams]="{ category: 'ethnic' }">Shop the Edit</a>
-        <a class="btn btn--outline" routerLink="/shop" [queryParams]="{ category: 'jewellery' }">See the Jewellery</a>
+        <a class="btn btn--primary" [routerLink]="['/category', 'ethnic']">Shop the Edit</a>
+        <a class="btn btn--outline" [routerLink]="['/category', 'jewellery']">See the Jewellery</a>
       </div>
     </div>
   </div>

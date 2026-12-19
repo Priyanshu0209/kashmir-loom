@@ -1,21 +1,70 @@
-@if (product(); as p) {
+@if (loading()) {
+  <div class="container detail" role="status" aria-label="Loading product">
+    <div class="detail-grid">
+      <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div></div>
+      <div class="skeleton">
+        <div class="skeleton-block skeleton-block--short"></div>
+        <div class="skeleton-block"></div>
+        <div class="skeleton-block"></div>
+        <div class="skeleton-block skeleton-block--short"></div>
+      </div>
+    </div>
+  </div>
+} @else if (product(); as p) {
   <div class="container detail">
     <p class="crumbs">
       <a routerLink="/">Home</a> /
       <a routerLink="/shop">Shop</a> /
-      <a routerLink="/shop" [queryParams]="{ category: p.category }">{{ categoryName() }}</a> /
+      <a [routerLink]="['/category', p.category]">{{ categoryName() }}</a> /
       <span>{{ p.name }}</span>
     </p>
 
+    @if (!fromApi()) {
+      <div class="notice" role="status">
+        <p>Showing catalogue details while the live store service is unavailable. Stock and reviews will appear once it is connected.</p>
+      </div>
+    }
+
     <div class="detail-grid">
-      <div class="detail-media" [style.background]="'linear-gradient(150deg,' + p.palette[0] + ',' + p.palette[1] + ')'">
-        @if (!imgFailed()) {
-          <img class="detail-img" [src]="p.image" [alt]="p.name" fetchpriority="high" (error)="imgFailed.set(true)">
-        } @else {
-          <span class="detail-mono" aria-hidden="true">{{ monogram() }}</span>
+      <div class="gallery">
+        <div class="detail-media" [class.zoomed]="zoomed()"
+             [style.background]="'linear-gradient(150deg,' + p.palette[0] + ',' + p.palette[1] + ')'"
+             (mousemove)="onMediaMove($event)">
+          @if (!imgFailed() && activeImage()) {
+            <img class="detail-img" [src]="activeImage()" [alt]="activeCaption() || p.name"
+                 fetchpriority="high" [style.transform-origin]="zoomOrigin()"
+                 (error)="imgFailed.set(true)">
+          } @else {
+            <span class="detail-mono" aria-hidden="true">{{ monogram() }}</span>
+          }
+          @if (discount() > 0) { <span class="badge badge--off">{{ discount() }}% Off</span> }
+          @if (p.isNew) { <span class="badge badge--new">New</span> }
+          <button type="button" class="zoom-btn" (click)="toggleZoom()"
+                  [attr.aria-pressed]="zoomed()"
+                  [attr.aria-label]="zoomed() ? 'Zoom out of product photo' : 'Zoom into product photo'">
+            {{ zoomed() ? '− Zoom out' : '+ Zoom' }}
+          </button>
+        </div>
+        <p class="gallery-caption">
+          {{ activeCaption() }}
+          @if (gallery()[activeView()]?.slug; as slug) {
+            · <a class="text-link" [routerLink]="['/product', slug]">View this piece</a>
+          }
+        </p>
+        @if (gallery().length > 1) {
+          <div class="thumbs" role="group" aria-label="Product and collection photos">
+            @for (view of gallery(); track $index; let i = $index) {
+              <button type="button" class="thumb" [class.active]="activeView() === i"
+                      [attr.aria-pressed]="activeView() === i"
+                      [attr.aria-label]="'Show photo: ' + view.caption"
+                      (click)="pickView(i)">
+                <img [src]="view.image" [alt]="''" loading="lazy"
+                     (error)="$any($event.target).style.display='none'">
+                @if (i > 0) { <span class="thumb-tag">Collection</span> }
+              </button>
+            }
+          </div>
         }
-        @if (discount() > 0) { <span class="badge badge--off">{{ discount() }}% Off</span> }
-        @if (p.isNew) { <span class="badge badge--new">New</span> }
       </div>
 
       <div class="detail-info">
@@ -41,25 +90,59 @@
           <div class="size-row" role="radiogroup" aria-label="Size">
             @for (size of p.sizes; track size) {
               <button type="button" class="size-btn" role="radio"
-                      [class.active]="selectedSize() === size" [attr.aria-checked]="selectedSize() === size"
-                      (click)="selectedSize.set(size)">{{ size }}</button>
+                      [class.active]="selectedSize() === size"
+                      [attr.aria-checked]="selectedSize() === size"
+                      [disabled]="stockFor(p, size) === 0"
+                      [attr.aria-label]="size + (stockFor(p, size) === 0 ? ', out of stock' : '')"
+                      (click)="pickSize(size)">
+                {{ size }}
+                @if (stockFor(p, size) === 0) { <small>Out of stock</small> }
+              </button>
             }
           </div>
+          @if (selectedStock() != null && selectedStock()! > 0 && selectedStock()! <= 5) {
+            <p class="stock-note">Only {{ selectedStock() }} left in size {{ selectedSize() }} — handcrafted pieces restock slowly.</p>
+          }
+          @if (outOfStock()) {
+            <p class="stock-note stock-note--out">This size is out of stock. Try another size, or save it to your wishlist.</p>
+          }
         </div>
 
         <div class="buy-row">
           <div class="qty" aria-label="Quantity">
-            <button type="button" (click)="changeQty(-1)" aria-label="Decrease quantity">−</button>
+            <button type="button" (click)="changeQty(-1)" [disabled]="quantity() <= 1" aria-label="Decrease quantity">−</button>
             <span aria-live="polite">{{ quantity() }}</span>
-            <button type="button" (click)="changeQty(1)" aria-label="Increase quantity">+</button>
+            <button type="button" (click)="changeQty(1)" [disabled]="quantity() >= maxQuantity()" aria-label="Increase quantity">+</button>
           </div>
-          <button type="button" class="btn btn--primary buy-btn" (click)="addToBag()">
-            Add to Bag · {{ total() }}
+          <button type="button" class="btn btn--primary buy-btn" (click)="addToBag()" [disabled]="outOfStock()">
+            {{ outOfStock() ? 'Out of Stock' : 'Add to Bag · ' + total() }}
+          </button>
+          <button type="button" class="wish-btn" [class.active]="wishlisted()" (click)="toggleWishlist()"
+                  [attr.aria-pressed]="wishlisted()"
+                  [attr.aria-label]="(wishlisted() ? 'Remove ' : 'Add ') + p.name + ' to wishlist'">
+            <svg viewBox="0 0 24 24" width="20" height="20" [attr.fill]="wishlisted() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>
           </button>
         </div>
+        <button type="button" class="btn btn--outline btn--block buy-now" (click)="buyNow()" [disabled]="outOfStock()">
+          Buy Now — Cash on Delivery
+        </button>
         @if (added()) {
           <p class="added-note" role="status">Added to your bag ✓ — {{ p.name }} ({{ selectedSize() }}) × {{ quantity() }}</p>
         }
+
+        <div class="opt-block pincode-box">
+          <h2 class="opt-title"><label for="pincode-check">Check delivery date</label></h2>
+          <form class="pincode-form" (ngSubmit)="checkPincode()">
+            <input class="input" id="pincode-check" type="text" name="pincode"
+                   inputmode="numeric" maxlength="6" placeholder="Enter PIN code"
+                   autocomplete="postal-code"
+                   [ngModel]="pincode()" (ngModelChange)="pincode.set($event)"
+                   [attr.aria-invalid]="!!pincodeError()">
+            <button type="submit" class="btn btn--outline">Check</button>
+          </form>
+          @if (pincodeError()) { <p class="field-error" role="alert">{{ pincodeError() }}</p> }
+          @if (deliveryEstimate()) { <p class="delivery-note" role="status">{{ deliveryEstimate() }}</p> }
+        </div>
 
         <div class="opt-block">
           <h2 class="opt-title">Highlights</h2>
@@ -71,19 +154,99 @@
         <ul class="detail-perks">
           <li>Free shipping on orders above ₹999</li>
           <li>Easy 7-day exchange</li>
-          <li>100% encrypted secure payment</li>
+          <li>Cash on Delivery available</li>
           <li>Certified authentic product</li>
         </ul>
       </div>
     </div>
+
+    <!-- reviews -->
+    <section class="reviews" aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading">Customer Reviews</h2>
+      @if (reviewsLoading()) {
+        <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading reviews…</p>
+      } @else if (reviewsError()) {
+        <div class="notice" role="status">
+          <p>Reviews will appear here once the live store service is connected. This piece is rated {{ p.rating }} by {{ p.reviews }} customers.</p>
+        </div>
+      } @else if (reviews().length === 0) {
+        <p class="reviews-empty">No written reviews yet. Bought this piece? Be the first to share how it feels.</p>
+      } @else {
+        <ul class="review-list">
+          @for (review of reviews(); track review.id) {
+            <li class="review-card card-box">
+              <p class="review-head">
+                <span class="stars" [attr.aria-label]="'Rated ' + review.rating + ' out of 5'">{{ stars(review.rating) }}</span>
+                <strong>{{ review.authorName }}</strong>
+                @if (review.createdAt) { <span class="review-date">{{ review.createdAt | date: 'd MMM yyyy' }}</span> }
+              </p>
+              @if (review.title) { <p class="review-title">{{ review.title }}</p> }
+              <p class="review-body">{{ review.comment }}</p>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (auth.isLoggedIn()) {
+        <form class="review-form card-box" (ngSubmit)="submitReview()" novalidate>
+          <h3>Write a review</h3>
+          @if (reviewError()) { <p class="form-error" role="alert">{{ reviewError() }}</p> }
+          <div class="field">
+            <span class="field-label" id="review-rating-label">Your rating</span>
+            <div class="rating-picker" role="radiogroup" aria-labelledby="review-rating-label">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <button type="button" class="rating-star" role="radio"
+                        [class.active]="reviewRating() >= n"
+                        [attr.aria-checked]="reviewRating() === n"
+                        [attr.aria-label]="n + ' star' + (n === 1 ? '' : 's')"
+                        (click)="reviewRating.set(n)">★</button>
+              }
+            </div>
+          </div>
+          <div class="field">
+            <label for="review-title">Title <span class="optional">(optional)</span></label>
+            <input class="input" id="review-title" type="text" name="reviewTitle"
+                   placeholder="Sum it up in a line"
+                   [ngModel]="reviewTitle()" (ngModelChange)="reviewTitle.set($event)">
+          </div>
+          <div class="field">
+            <label for="review-comment">Your review</label>
+            <textarea class="input" id="review-comment" name="reviewComment" rows="4"
+                      placeholder="How is the fit, fabric and finish?"
+                      [ngModel]="reviewComment()" (ngModelChange)="reviewComment.set($event)"></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary" [disabled]="postingReview()">
+            {{ postingReview() ? 'Posting…' : 'Post Review' }}
+          </button>
+        </form>
+      } @else {
+        <p class="reviews-login">
+          <a class="text-link" routerLink="/login" [queryParams]="{ returnUrl: '/product/' + p.slug }">Sign in</a>
+          to write a review.
+        </p>
+      }
+    </section>
   </div>
 
   @if (related().length > 0) {
     <section class="section section--sand" aria-label="Related products">
       <div class="container">
         <app-section-heading eyebrow="Keep looking" title="You May Also Like" linkText="Shop all" linkRoute="/shop"></app-section-heading>
-        <div class="product-grid">
-          @for (item of related(); track item.id) {
+        <div class="product-grid detail-grid-products">
+          @for (item of related(); track item.slug) {
+            <app-product-card [product]="item"></app-product-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (recent().length > 0) {
+    <section class="section" aria-label="Recently viewed products">
+      <div class="container">
+        <app-section-heading eyebrow="Your trail" title="Recently Viewed" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+        <div class="product-grid detail-grid-products">
+          @for (item of recent(); track item.slug) {
             <app-product-card [product]="item"></app-product-card>
           }
         </div>

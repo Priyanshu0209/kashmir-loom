@@ -82,3 +82,37 @@
   line-height: 1.2;
 }
 .craft-stat span { font-size: 0.86rem; color: var(--muted); }
+
+
+/* shop by occasion */
+.occasions { padding-block: 0 64px; }
+.occasion-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) { .occasion-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .occasion-grid { grid-template-columns: repeat(4, 1fr); } }
+.occasion-card {
+  display: grid; gap: 5px; align-content: start;
+  background: var(--white); border: 1px solid var(--line);
+  border-top: 4px solid var(--accent); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow-card); min-height: 132px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.occasion-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.occasion-title { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; }
+.occasion-text { color: var(--ink-soft); font-size: 0.92rem; }
+.occasion-link { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-top: auto; padding-top: 8px; }
+
+/* craft process strip */
+.craft-process { margin-top: 56px; }
+.process-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr; gap: 26px;
+}
+@media (min-width: 640px) { .process-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .process-grid { grid-template-columns: repeat(4, 1fr); } }
+.process-step { border-top: 2px solid var(--line); padding-top: 16px; }
+.process-num {
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;
+  color: var(--saffron); display: block; margin-bottom: 6px;
+}
+.process-step h3 { font-family: var(--font-body); font-size: 1rem; margin-bottom: 5px; }
+.process-step p { color: var(--ink-soft); font-size: 0.92rem; margin: 0; }

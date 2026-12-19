@@ -1,0 +1,119 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/orders">Orders</a> / <span>Order #{{ orderId }}</span></p>
+    <h1>Order #{{ orderId }}</h1>
+    @if (order(); as o) {
+      <p class="lead">
+        @if (o.createdAt) { Placed on {{ o.createdAt | date: 'd MMMM yyyy' }} · }
+        {{ o.paymentMethod === 'COD' ? 'Cash on Delivery' : o.paymentMethod }}
+      </p>
+    }
+  </div>
+</section>
+
+<div class="container orders-wrap">
+  @if (loading()) {
+    <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading your order…</p>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <h2>We could not load this order</h2>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--primary" (click)="load()">Try Again</button>
+      <p class="back-note"><a class="text-link" routerLink="/orders">Back to your orders</a></p>
+    </div>
+  } @else if (order(); as o) {
+    <div class="detail-columns">
+      <div class="detail-main">
+        <section class="card-box" aria-labelledby="tracking-heading">
+          <div class="section-row">
+            <h2 id="tracking-heading">Delivery Tracking</h2>
+            <span class="status-pill status-pill--{{ o.status }}">{{ o.status }}</span>
+          </div>
+
+          @if (o.status === 'cancelled') {
+            <p class="cancelled-note">This order was cancelled. If you paid anything in advance, it will be refunded to the original payment method.</p>
+          } @else {
+            <ol class="timeline">
+              @for (step of steps; track step.status; let i = $index) {
+                <li class="timeline-step" [class.done]="i <= progressIndex()" [class.current]="i === progressIndex()">
+                  <span class="timeline-dot" aria-hidden="true">{{ i < progressIndex() ? '✓' : i + 1 }}</span>
+                  <span class="timeline-text">
+                    <strong>{{ step.label }}</strong>
+                    <small>{{ step.note }}</small>
+                  </span>
+                </li>
+              }
+            </ol>
+          }
+
+          @if (canCancel()) {
+            @if (confirmCancel()) {
+              <div class="cancel-confirm" role="alert">
+                <p>Cancel this order? This cannot be undone.</p>
+                <div class="cancel-actions">
+                  <button type="button" class="btn btn--danger btn--small" [disabled]="cancelling()" (click)="cancel()">
+                    {{ cancelling() ? 'Cancelling…' : 'Yes, Cancel Order' }}
+                  </button>
+                  <button type="button" class="btn btn--outline btn--small" (click)="confirmCancel.set(false)">Keep Order</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="btn btn--danger btn--small" (click)="confirmCancel.set(true)">Cancel Order</button>
+            }
+          }
+        </section>
+
+        <section class="card-box" aria-labelledby="items-heading">
+          <h2 id="items-heading">Items</h2>
+          <ul class="detail-items">
+            @for (item of o.items; track item.productSlug + item.size) {
+              <li>
+                <a class="detail-item-media" [routerLink]="['/product', item.productSlug]"
+                   [attr.aria-label]="'View ' + item.productName">
+                  <img [src]="item.image" [alt]="item.productName" loading="lazy"
+                       (error)="$any($event.target).style.display='none'">
+                </a>
+                <span class="detail-item-info">
+                  <a [routerLink]="['/product', item.productSlug]">{{ item.productName }}</a>
+                  <small>Size: {{ item.size }} · {{ money(item.unitPrice) }} × {{ item.quantity }}</small>
+                </span>
+                <strong>{{ money(item.lineTotal) }}</strong>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="detail-side">
+        <section class="card-box" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Payment Summary</h2>
+          <dl class="summary-rows">
+            <div class="row"><dt>Subtotal</dt><dd>{{ money(o.subtotal) }}</dd></div>
+            @if (o.discount > 0) {
+              <div class="row"><dt>Discount@if (o.couponCode) { ({{ o.couponCode }}) }</dt><dd class="saving">− {{ money(o.discount) }}</dd></div>
+            }
+            <div class="row">
+              <dt>Shipping</dt>
+              <dd>@if (o.shipping === 0) { <span class="free">Free</span> } @else { {{ money(o.shipping) }} }</dd>
+            </div>
+            <div class="row row--total"><dt>{{ o.paymentMethod === 'COD' ? 'To pay on delivery' : 'Total' }}</dt><dd>{{ money(o.total) }}</dd></div>
+          </dl>
+        </section>
+
+        @if (o.address; as address) {
+          <section class="card-box" aria-labelledby="address-heading">
+            <h2 id="address-heading">Delivery Address</h2>
+            <p class="address-text">
+              <strong>{{ address.fullName }}</strong><br>
+              {{ address.line1 }}@if (address.line2) {, {{ address.line2 }}},<br>
+              {{ address.city }}, {{ address.state }} — {{ address.pincode }}<br>
+              {{ address.phone }}
+            </p>
+          </section>
+        }
+
+        <p class="help-note">Need help with this order? <a class="text-link" routerLink="/contact">Contact us</a> or read the <a class="text-link" routerLink="/faq">FAQ</a>.</p>
+      </aside>
+    </div>
+  }
+</div>

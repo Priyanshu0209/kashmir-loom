@@ -1,0 +1,14 @@
+.search-form { display: flex; gap: 12px; margin-top: 20px; max-width: 640px; }
+.search-form .input { flex: 1; min-width: 0; background: var(--white); }
+.search-wrap { padding-block: 32px 64px; }
+.result-count { font-weight: 600; color: var(--ink-soft); margin-bottom: 16px; }
+@media (min-width: 1024px) { .search-grid { grid-template-columns: repeat(4, 1fr); } }
+.chip-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-top: 18px; }
+.suggest-chip {
+  display: inline-flex; align-items: center; min-height: 42px;
+  padding: 9px 17px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--ivory); font-weight: 600;
+}
+.suggest-chip:hover { border-color: var(--accent); color: var(--accent); }
+.suggest-chip--cat { background: var(--sand); }
+.load-more { text-align: center; margin-top: 34px; }

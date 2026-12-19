@@ -1,0 +1,6 @@
+.addr-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) {
+  .addr-grid { grid-template-columns: 1fr 1fr; }
+  .field--wide { grid-column: 1 / -1; }
+}
+.optional { color: var(--muted); font-weight: 500; }

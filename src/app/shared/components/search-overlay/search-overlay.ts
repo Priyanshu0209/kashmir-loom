@@ -7,7 +7,8 @@ import { formatINR, Product } from '../../../core/models/product.model';
 import { ProductService } from '../../../core/services/product.service';
 
 // Search panel that drops down from the header. Typing filters the
-// catalogue live; Enter opens the shop page with the search applied.
+// catalogue live for instant suggestions; Enter opens the full
+// search results page.
 @Component({
   selector: 'app-search-overlay',
   imports: [FormsModule],
@@ -22,23 +23,13 @@ export class SearchOverlay {
   closed = output<void>();
 
   query = signal('');
+  popular = ['pashmina', 'kurta', 'jewellery', 'watch', 'blazer'];
 
   private searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   // live matches on product name or category, case-insensitive.
   // capped at 6 so the panel stays short on mobile.
-  results = computed<Product[]>(() => {
-    const q = this.query().trim().toLowerCase();
-    if (!q) return [];
-    return this.productService.getProducts()
-      .filter(p => {
-        const categoryName = this.productService.getCategory(p.category)?.name ?? '';
-        return p.name.toLowerCase().includes(q)
-          || p.category.includes(q)
-          || categoryName.toLowerCase().includes(q);
-      })
-      .slice(0, 6);
-  });
+  results = computed<Product[]>(() => this.productService.searchLocal(this.query(), 6));
 
   price(product: Product): string {
     return formatINR(product.price);
@@ -55,14 +46,19 @@ export class SearchOverlay {
 
   openProduct(product: Product): void {
     this.close();
-    this.router.navigate(['/product', product.slug]);
+    void this.router.navigate(['/product', product.slug]);
   }
 
-  // Enter = see everything on the shop page with this search applied
+  // Enter (or "see all") = the search results page, query in the URL
   submitSearch(): void {
     const q = this.query().trim();
     this.close();
-    this.router.navigate(['/shop'], { queryParams: q ? { q } : {} });
+    void this.router.navigate(['/search'], { queryParams: q ? { q } : {} });
+  }
+
+  searchWord(word: string): void {
+    this.close();
+    void this.router.navigate(['/search'], { queryParams: { q: word } });
   }
 
   close(): void {

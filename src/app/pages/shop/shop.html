@@ -1,39 +1,83 @@
 <section class="shop-head">
   <div class="container">
-    <p class="crumbs"><a routerLink="/">Home</a> / <span>Shop</span></p>
+    <p class="crumbs">
+      <a routerLink="/">Home</a> / <a routerLink="/shop">Shop</a>
+      @if (filters().category !== 'all') { / <span>{{ heading() }}</span> }
+    </p>
     <h1>{{ heading() }}</h1>
-    <p class="lead">Handcrafted in Kashmir · Free shipping above ₹999 · Easy 7-day exchange</p>
+    <p class="lead">{{ subheading() }}</p>
   </div>
 </section>
 
 <div class="container shop-layout">
-  <aside class="filters" aria-label="Product filters">
+  <!-- filter panel: sidebar on desktop, slide-in drawer on mobile -->
+  @if (filtersOpen()) {
+    <div class="filters-backdrop" (click)="filtersOpen.set(false)" aria-hidden="true"></div>
+  }
+  <aside class="filters" [class.open]="filtersOpen()" aria-label="Product filters">
+    <div class="filters-head">
+      <h2>Filters</h2>
+      <button type="button" class="icon-btn" (click)="filtersOpen.set(false)" aria-label="Close filters">✕</button>
+    </div>
+
     <div class="filter-block">
-      <h2 class="filter-title">Categories</h2>
+      <h3 class="filter-title">Categories</h3>
       <div class="chip-row">
-        <button type="button" class="chip" [class.chip--active]="activeCategory() === 'all'" (click)="pickCategory('all')">All Products</button>
+        <button type="button" class="chip" [class.chip--active]="filters().category === 'all'"
+                (click)="pickCategory('all')">All Products</button>
         @for (cat of categories; track cat.slug) {
-          <button type="button" class="chip" [class.chip--active]="activeCategory() === cat.slug" (click)="pickCategory(cat.slug)">{{ cat.name }}</button>
+          <button type="button" class="chip" [class.chip--active]="filters().category === cat.slug"
+                  [attr.aria-pressed]="filters().category === cat.slug"
+                  (click)="pickCategory(cat.slug)">{{ cat.name }}</button>
         }
       </div>
     </div>
 
     <div class="filter-block">
-      <h2 class="filter-title"><label for="shop-search">Search</label></h2>
-      <input id="shop-search" class="text-input" type="search" placeholder="Search kurtas, shawls…"
-             [ngModel]="searchText()" (ngModelChange)="searchText.set($event)">
+      <h3 class="filter-title"><label for="shop-search">Search</label></h3>
+      <input id="shop-search" class="input" type="search" placeholder="Search kurtas, shawls…"
+             [ngModel]="searchInput()" (ngModelChange)="onSearchInput($event)">
     </div>
 
     <div class="filter-block">
-      <h2 class="filter-title"><label for="max-price">Max price: ₹{{ maxPrice() }}</label></h2>
-      <input id="max-price" class="range-input" type="range" min="500" max="6000" step="100"
-             [ngModel]="maxPrice()" (ngModelChange)="maxPrice.set(+$event)">
-      <div class="range-labels"><span>₹500</span><span>₹6,000</span></div>
+      <h3 class="filter-title">Price range (₹)</h3>
+      <div class="price-row">
+        <div class="field">
+          <label for="min-price">Min</label>
+          <input id="min-price" class="input" type="number" min="0" inputmode="numeric" placeholder="0"
+                 [ngModel]="filters().minPrice" (ngModelChange)="setMinPrice($event ?? '')">
+        </div>
+        <span class="price-dash" aria-hidden="true">–</span>
+        <div class="field">
+          <label for="max-price">Max</label>
+          <input id="max-price" class="input" type="number" min="0" inputmode="numeric" placeholder="Any"
+                 [ngModel]="filters().maxPrice" (ngModelChange)="setMaxPrice($event ?? '')">
+        </div>
+      </div>
     </div>
 
     <div class="filter-block">
-      <h2 class="filter-title"><label for="sort">Sort by</label></h2>
-      <select id="sort" class="text-input" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+      <h3 class="filter-title">Rating</h3>
+      <div class="chip-row" role="group" aria-label="Minimum rating">
+        <button type="button" class="chip" [class.chip--active]="filters().minRating === null"
+                (click)="setRating(null)">Any</button>
+        <button type="button" class="chip" [class.chip--active]="filters().minRating === 4"
+                (click)="setRating(4)">4★ &amp; up</button>
+        <button type="button" class="chip" [class.chip--active]="filters().minRating === 4.5"
+                (click)="setRating(4.5)">4.5★ &amp; up</button>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <label class="check-row">
+        <input type="checkbox" [ngModel]="filters().inStock" (ngModelChange)="setInStock($event)">
+        In stock only
+      </label>
+    </div>
+
+    <div class="filter-block">
+      <h3 class="filter-title"><label for="sort">Sort by</label></h3>
+      <select id="sort" class="input" [ngModel]="filters().sort" (ngModelChange)="setSort($event)">
         <option value="featured">Featured</option>
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
@@ -42,22 +86,64 @@
       </select>
     </div>
 
-    <button type="button" class="btn btn--outline btn--block" (click)="clearFilters()">Clear all filters</button>
+    <button type="button" class="btn btn--outline btn--block" (click)="clearFilters()"
+            [disabled]="activeFilterCount() === 0">
+      Clear all filters
+    </button>
+    <button type="button" class="btn btn--primary btn--block filters-done" (click)="filtersOpen.set(false)">
+      Show {{ total() }} product{{ total() === 1 ? '' : 's' }}
+    </button>
   </aside>
 
   <div class="results">
-    <p class="result-count" role="status">{{ filtered().length }} product{{ filtered().length === 1 ? '' : 's' }} found</p>
-    @if (filtered().length > 0) {
+    <div class="results-bar">
+      <p class="result-count" role="status">
+        @if (loading()) { Loading products… }
+        @else { {{ total() }} product{{ total() === 1 ? '' : 's' }} found }
+      </p>
+      <button type="button" class="btn btn--outline btn--small filters-toggle"
+              (click)="filtersOpen.set(true)" [attr.aria-expanded]="filtersOpen()">
+        Filters @if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }
+      </button>
+    </div>
+
+    @if (!loading() && !fromApi()) {
+      <div class="notice" role="status">
+        <p>Showing our catalogue while the live store service is unavailable. Prices and availability are confirmed at checkout.</p>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="skeleton-grid" role="status" aria-label="Loading products">
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+          <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
+        }
+      </div>
+    } @else if (products().length > 0) {
       <div class="product-grid">
-        @for (product of filtered(); track product.id) {
+        @for (product of products(); track product.slug) {
           <app-product-card [product]="product"></app-product-card>
         }
       </div>
+
+      @if (totalPages() > 1) {
+        <nav class="pagination" aria-label="Product pages">
+          <button type="button" class="page-btn" (click)="goToPage(filters().page - 1)"
+                  [disabled]="filters().page <= 1">← Prev</button>
+          @for (page of pageNumbers(); track page) {
+            <button type="button" class="page-btn" [class.active]="page === filters().page"
+                    [attr.aria-current]="page === filters().page ? 'page' : null"
+                    (click)="goToPage(page)">{{ page }}</button>
+          }
+          <button type="button" class="page-btn" (click)="goToPage(filters().page + 1)"
+                  [disabled]="filters().page >= totalPages()">Next →</button>
+        </nav>
+      }
     } @else {
-      <div class="empty">
+      <div class="empty-state">
         <h2>Nothing matches those filters</h2>
-        <p>Try a different category, or clear the filters to see the full collection.</p>
-        <button type="button" class="btn btn--primary" (click)="clearFilters()">Clear filters</button>
+        <p>Try a wider price range, a different category, or clear the filters to see the full collection.</p>
+        <button type="button" class="btn btn--primary" (click)="clearFilters()">Clear Filters</button>
       </div>
     }
   </div>

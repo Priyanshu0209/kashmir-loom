@@ -1,0 +1,52 @@
+<div class="addr-grid" [formGroup]="form()">
+  <div class="field">
+    <label [for]="idPrefix() + '-name'">Full name</label>
+    <input class="input" [id]="idPrefix() + '-name'" type="text" formControlName="fullName"
+           autocomplete="name" [attr.aria-invalid]="showError('fullName')">
+    @if (showError('fullName')) { <p class="field-error">Please enter the name for delivery.</p> }
+  </div>
+
+  <div class="field">
+    <label [for]="idPrefix() + '-phone'">Mobile number</label>
+    <input class="input" [id]="idPrefix() + '-phone'" type="tel" formControlName="phone"
+           autocomplete="tel" inputmode="numeric" placeholder="10-digit mobile number"
+           [attr.aria-invalid]="showError('phone')">
+    @if (showError('phone')) { <p class="field-error">Enter a valid 10-digit Indian mobile number.</p> }
+  </div>
+
+  <div class="field field--wide">
+    <label [for]="idPrefix() + '-line1'">Address line 1</label>
+    <input class="input" [id]="idPrefix() + '-line1'" type="text" formControlName="line1"
+           autocomplete="address-line1" placeholder="House / flat, street, area"
+           [attr.aria-invalid]="showError('line1')">
+    @if (showError('line1')) { <p class="field-error">Please enter your house/flat and street.</p> }
+  </div>
+
+  <div class="field field--wide">
+    <label [for]="idPrefix() + '-line2'">Address line 2 <span class="optional">(optional)</span></label>
+    <input class="input" [id]="idPrefix() + '-line2'" type="text" formControlName="line2"
+           autocomplete="address-line2" placeholder="Landmark, locality">
+  </div>
+
+  <div class="field">
+    <label [for]="idPrefix() + '-city'">City</label>
+    <input class="input" [id]="idPrefix() + '-city'" type="text" formControlName="city"
+           autocomplete="address-level2" [attr.aria-invalid]="showError('city')">
+    @if (showError('city')) { <p class="field-error">Please enter your city.</p> }
+  </div>
+
+  <div class="field">
+    <label [for]="idPrefix() + '-state'">State</label>
+    <input class="input" [id]="idPrefix() + '-state'" type="text" formControlName="state"
+           autocomplete="address-level1" [attr.aria-invalid]="showError('state')">
+    @if (showError('state')) { <p class="field-error">Please enter your state.</p> }
+  </div>
+
+  <div class="field">
+    <label [for]="idPrefix() + '-pincode'">PIN code</label>
+    <input class="input" [id]="idPrefix() + '-pincode'" type="text" formControlName="pincode"
+           autocomplete="postal-code" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"
+           [attr.aria-invalid]="showError('pincode')">
+    @if (showError('pincode')) { <p class="field-error">Enter a valid 6-digit PIN code.</p> }
+  </div>
+</div>

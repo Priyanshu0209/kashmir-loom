@@ -15,8 +15,11 @@
       <form class="cta-form" (ngSubmit)="subscribe()" novalidate>
         <label class="sr-only" for="newsletter-email">Email address</label>
         <input id="newsletter-email" type="email" name="email" [(ngModel)]="email"
-               placeholder="Enter your email address" autocomplete="email" required>
-        <button class="btn btn--primary" type="submit">Join the List</button>
+               placeholder="Enter your email address" autocomplete="email" required
+               [attr.aria-invalid]="!!error()">
+        <button class="btn btn--primary" type="submit" [disabled]="sending()">
+          {{ sending() ? 'Joining…' : 'Join the List' }}
+        </button>
         @if (error()) { <p class="cta-error" role="alert">{{ error() }}</p> }
         <p class="cta-fine">One email a week. No spam, unsubscribe anytime.</p>
       </form>

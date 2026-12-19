@@ -9,7 +9,8 @@
 <header class="header">
   <div class="container header-inner">
     <button class="icon-btn hamburger" type="button" (click)="toggleMenu()"
-            [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu" aria-label="Open menu">
+            [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu"
+            [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
       <span></span><span></span><span></span>
     </button>
 
@@ -31,6 +32,22 @@
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <span class="action-text">Search</span>
       </button>
+
+      <a class="action-link" [routerLink]="auth.isLoggedIn() ? '/account' : '/login'"
+         [attr.aria-label]="auth.isLoggedIn() ? 'Your account, ' + auth.user()?.name : 'Sign in to your account'">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <span class="action-text">{{ auth.isLoggedIn() ? auth.firstName() : 'Sign In' }}</span>
+      </a>
+
+      <a class="action-link" routerLink="/wishlist"
+         [attr.aria-label]="'Your wishlist, ' + wishlist.count() + ' items'">
+        <span class="bag-icon">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>
+          @if (wishlist.count() > 0) { <span class="bag-badge">{{ wishlist.count() }}</span> }
+        </span>
+        <span class="action-text">Wishlist</span>
+      </a>
+
       <button class="action-link" type="button" (click)="openBag()"
               [attr.aria-label]="'Your bag, ' + cart.count() + ' items'">
         <span class="bag-icon">
@@ -54,7 +71,8 @@
 </header>
 
 <!-- slide-in menu for mobile / tablet -->
-<div class="mobile-menu" id="mobile-menu" [class.open]="menuOpen()">
+<div class="mobile-menu" id="mobile-menu" [class.open]="menuOpen()"
+     role="dialog" aria-modal="true" aria-label="Menu" [attr.aria-hidden]="!menuOpen()">
   <div class="mobile-menu-head">
     <span class="brand-mark">15-11</span>
     <button class="icon-btn close-btn" type="button" (click)="closeMenu()" aria-label="Close menu">✕</button>
@@ -62,8 +80,18 @@
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <a routerLink="/" (click)="closeMenu()">Home</a>
     <a routerLink="/shop" (click)="closeMenu()">Shop All</a>
+    <a routerLink="/cart" (click)="closeMenu()">Your Bag @if (cart.count() > 0) { ({{ cart.count() }}) }</a>
+    <a routerLink="/wishlist" (click)="closeMenu()">Wishlist @if (wishlist.count() > 0) { ({{ wishlist.count() }}) }</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/account" (click)="closeMenu()">Your Account</a>
+      <a routerLink="/orders" (click)="closeMenu()">Your Orders</a>
+    } @else {
+      <a routerLink="/login" (click)="closeMenu()">Sign In</a>
+      <a routerLink="/register" (click)="closeMenu()">Create Account</a>
+    }
     <a routerLink="/about" (click)="closeMenu()">About</a>
     <a routerLink="/contact" (click)="closeMenu()">Contact</a>
+    <a routerLink="/faq" (click)="closeMenu()">FAQ &amp; Help</a>
   </nav>
   <p class="mobile-menu-label">Shop by category</p>
   <div class="mobile-cats">

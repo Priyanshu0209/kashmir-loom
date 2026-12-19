@@ -96,3 +96,7 @@
   transition: background 0.2s ease, color 0.2s ease;
 }
 .card-add-btn:hover { background: var(--accent); color: var(--white); }
+
+.badge--out { left: 12px; top: auto; bottom: 12px; background: var(--ink); color: var(--ivory); }
+.card-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.card-add-btn:disabled:hover { background: transparent; color: var(--accent); }

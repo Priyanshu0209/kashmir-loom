@@ -1,0 +1,68 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>Search</span></p>
+    <h1>@if (query().trim()) { Results for “{{ query().trim() }}” } @else { Search 15-11 }</h1>
+    <form class="search-form" (ngSubmit)="submit()" role="search">
+      <label class="sr-only" for="search-page-input">Search products</label>
+      <input class="input" id="search-page-input" type="search" name="q"
+             placeholder="Search shawls, kurtas, jewellery…"
+             [ngModel]="inputText()" (ngModelChange)="inputText.set($event)">
+      <button type="submit" class="btn btn--primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<div class="container search-wrap">
+  @if (!searched() && !loading()) {
+    <div class="empty-state">
+      <h2>What are you looking for?</h2>
+      <p>Try one of these, or browse a popular category.</p>
+      <div class="chip-row">
+        @for (word of suggestions; track word) {
+          <a class="suggest-chip" routerLink="/search" [queryParams]="{ q: word }">{{ word }}</a>
+        }
+      </div>
+      <div class="chip-row">
+        @for (cat of popularCategories; track cat.slug) {
+          <a class="suggest-chip suggest-chip--cat" [routerLink]="['/category', cat.slug]">{{ cat.name }}</a>
+        }
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="skeleton-grid" role="status" aria-label="Searching">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+        <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
+      }
+    </div>
+  } @else if (results().length === 0) {
+    <div class="empty-state">
+      <h2>No matches for “{{ query().trim() }}”</h2>
+      <p>Check the spelling, try a shorter word like “kurta”, or browse the full collection.</p>
+      <div class="chip-row">
+        @for (word of suggestions; track word) {
+          <a class="suggest-chip" routerLink="/search" [queryParams]="{ q: word }">{{ word }}</a>
+        }
+      </div>
+      <a class="btn btn--primary" routerLink="/shop">Shop All Products</a>
+    </div>
+  } @else {
+    @if (!fromApi()) {
+      <div class="notice" role="status">
+        <p>Showing results from our catalogue while the live store service is unavailable.</p>
+      </div>
+    }
+    <p class="result-count" role="status">{{ total() }} product{{ total() === 1 ? '' : 's' }} found</p>
+    <div class="product-grid search-grid">
+      @for (product of results(); track product.slug) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+    @if (page() < totalPages()) {
+      <p class="load-more">
+        <button type="button" class="btn btn--outline" (click)="loadMore()" [disabled]="loadingMore()">
+          {{ loadingMore() ? 'Loading…' : 'Load More Results' }}
+        </button>
+      </p>
+    }
+  }
+</div>

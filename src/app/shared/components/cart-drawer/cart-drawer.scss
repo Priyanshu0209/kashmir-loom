@@ -76,7 +76,7 @@
   border: 1px solid var(--line); border-radius: 999px; background: var(--white);
 }
 .qty button {
-  width: 34px; height: 34px; border: 0; background: none;
+  width: 40px; height: 40px; border: 0; background: none;
   font-size: 1.05rem; border-radius: 999px; color: var(--ink);
 }
 .qty button:hover { background: var(--sand); color: var(--accent); }
@@ -86,7 +86,7 @@
 
 .cart-remove {
   position: absolute; top: 12px; right: 0;
-  width: 32px; height: 32px; border: 0; background: none;
+  width: 40px; height: 40px; border: 0; background: none;
   border-radius: 999px; color: var(--muted); font-size: 0.9rem;
 }
 .cart-remove:hover { background: var(--sand); color: var(--accent); }
@@ -106,3 +106,9 @@
 }
 .cart-subtotal strong { font-size: 1.25rem; }
 .tax-note { margin: 2px 0 14px; font-size: 0.82rem; color: var(--muted); }
+
+.cart-foot { display: grid; gap: 10px; }
+.cart-foot .ship-note, .cart-foot .tax-note { margin: 0; }
+.progress { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--success); border-radius: 999px; transition: width 0.35s ease; }
+.cart-empty .text-link { padding: 10px; }

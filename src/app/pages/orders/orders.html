@@ -1,0 +1,54 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/account">Account</a> / <span>Orders</span></p>
+    <h1>Your Orders</h1>
+    <p class="lead">Track deliveries and see everything you have ordered.</p>
+  </div>
+</section>
+
+<div class="container orders-wrap">
+  @if (loading()) {
+    <div class="skeleton-grid" aria-label="Loading your orders" role="status">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <h2>We could not load your orders</h2>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--primary" (click)="load()">Try Again</button>
+    </div>
+  } @else if (orders().length === 0) {
+    <div class="empty-state">
+      <h2>No orders yet</h2>
+      <p>When you place your first order it will show up here with live tracking.</p>
+      <a class="btn btn--primary" routerLink="/shop">Start Shopping</a>
+    </div>
+  } @else {
+    <ul class="order-list">
+      @for (order of orders(); track order.id) {
+        <li class="order-card card-box">
+          <div class="order-top">
+            <div>
+              <strong>Order #{{ order.id }}</strong>
+              @if (order.createdAt) { <span class="order-date"> · {{ order.createdAt | date: 'd MMM yyyy' }}</span> }
+              <p class="order-meta">{{ itemCount(order) }} item{{ itemCount(order) === 1 ? '' : 's' }} · {{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : order.paymentMethod }}</p>
+            </div>
+            <span class="status-pill status-pill--{{ order.status }}">{{ order.status }}</span>
+          </div>
+          <ul class="order-items">
+            @for (item of order.items.slice(0, 3); track item.productSlug + item.size) {
+              <li>{{ item.productName }} <small>({{ item.size }}) × {{ item.quantity }}</small></li>
+            }
+            @if (order.items.length > 3) { <li class="more">+ {{ order.items.length - 3 }} more</li> }
+          </ul>
+          <div class="order-bottom">
+            <strong>Total: {{ money(order.total) }}</strong>
+            <a class="btn btn--outline btn--small" [routerLink]="['/orders', order.id]">Track Order</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

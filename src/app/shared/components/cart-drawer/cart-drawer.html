@@ -10,66 +10,66 @@
     <button class="icon-btn close-btn" type="button" (click)="close()" aria-label="Close bag">✕</button>
   </div>
 
-  @if (orderPlaced()) {
-    <div class="cart-empty">
-      <p class="cart-empty-title">Order placed ✓</p>
-      <p>Thank you for shopping with 15-11. This is a demo checkout for the assignment, so no payment was taken.</p>
-      <button type="button" class="btn btn--primary" (click)="close()">Continue shopping</button>
-    </div>
-  } @else if (cart.items().length === 0) {
+  @if (cart.items().length === 0) {
     <div class="cart-empty">
       <p class="cart-empty-title">Your bag is empty</p>
       <p>Shawls, kurtas, jewellery and more are waiting for you.</p>
       <a class="btn btn--primary" routerLink="/shop" (click)="close()">Shop now</a>
+      <a class="text-link" routerLink="/wishlist" (click)="close()">Open your wishlist</a>
     </div>
   } @else {
     <ul class="cart-items">
-      @for (item of cart.items(); track item.product.id + '-' + item.size) {
+      @for (item of cart.items(); track item.key) {
         <li class="cart-item">
-          <a class="cart-item-media" [routerLink]="['/product', item.product.slug]" (click)="close()"
-             [style.background]="'linear-gradient(150deg,' + item.product.palette[0] + ',' + item.product.palette[1] + ')'"
-             [attr.aria-label]="'View ' + item.product.name">
-            <img [src]="item.product.image" [alt]="item.product.name" loading="lazy" (error)="$any($event.target).style.display='none'">
+          <a class="cart-item-media" [routerLink]="['/product', item.productSlug]" (click)="close()"
+             [style.background]="'linear-gradient(150deg,' + item.palette[0] + ',' + item.palette[1] + ')'"
+             [attr.aria-label]="'View ' + item.productName">
+            <img [src]="item.image" [alt]="item.productName" loading="lazy" (error)="$any($event.target).style.display='none'">
           </a>
 
           <div class="cart-item-info">
-            <a class="cart-item-name" [routerLink]="['/product', item.product.slug]" (click)="close()">
-              {{ item.product.name }}
+            <a class="cart-item-name" [routerLink]="['/product', item.productSlug]" (click)="close()">
+              {{ item.productName }}
             </a>
             <p class="cart-item-meta">Size: {{ item.size }} · {{ unitPrice(item) }} each</p>
 
             <div class="cart-item-row">
-              <div class="qty" aria-label="Quantity">
-                <button type="button" (click)="changeQty(item, -1)"
-                        [attr.aria-label]="'Decrease quantity of ' + item.product.name">−</button>
+              <div class="qty" [attr.aria-label]="'Quantity of ' + item.productName">
+                <button type="button" (click)="changeQty(item, -1)" [disabled]="item.quantity <= 1"
+                        [attr.aria-label]="'Decrease quantity of ' + item.productName">−</button>
                 <span aria-live="polite">{{ item.quantity }}</span>
                 <button type="button" (click)="changeQty(item, 1)"
-                        [attr.aria-label]="'Increase quantity of ' + item.product.name">+</button>
+                        [attr.aria-label]="'Increase quantity of ' + item.productName">+</button>
               </div>
               <span class="cart-item-total">{{ lineTotal(item) }}</span>
             </div>
           </div>
 
           <button type="button" class="cart-remove" (click)="removeItem(item)"
-                  [attr.aria-label]="'Remove ' + item.product.name + ' from bag'">✕</button>
+                  [attr.aria-label]="'Remove ' + item.productName + ' from bag'">✕</button>
         </li>
       }
     </ul>
 
     <div class="cart-foot">
-      @if (amountForFreeShipping() > 0) {
+      @if (cart.amountForFreeShipping() > 0) {
         <p class="ship-note">Add <strong>{{ amountForFreeShippingText() }}</strong> more for free shipping</p>
       } @else {
         <p class="ship-note ship-note--free">You have unlocked free shipping ✓</p>
       }
+      <div class="progress" role="progressbar" aria-label="Progress to free shipping"
+           [attr.aria-valuenow]="cart.freeShippingProgress()" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="cart.freeShippingProgress()"></span>
+      </div>
       <p class="cart-subtotal">
         <span>Subtotal</span>
         <strong>{{ subtotalText() }}</strong>
       </p>
-      <p class="tax-note">Inclusive of all taxes.</p>
-      <button type="button" class="btn btn--primary btn--block" (click)="checkout()">
+      <p class="tax-note">Inclusive of all taxes. Shipping and coupons are settled at checkout.</p>
+      <a class="btn btn--primary btn--block" routerLink="/checkout" (click)="close()">
         Checkout · {{ subtotalText() }}
-      </button>
+      </a>
+      <a class="btn btn--outline btn--block" routerLink="/cart" (click)="close()">View Bag</a>
     </div>
   }
 </aside>

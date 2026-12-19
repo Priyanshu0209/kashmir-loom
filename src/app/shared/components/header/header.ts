@@ -1,7 +1,9 @@
 import { Component, HostListener, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductService } from '../../../core/services/product.service';
+import { WishlistService } from '../../../core/services/wishlist.service';
 import { SearchOverlay } from '../search-overlay/search-overlay';
 
 @Component({
@@ -14,6 +16,8 @@ export class Header {
   private productService = inject(ProductService);
   private router = inject(Router);
   cart = inject(CartService);
+  wishlist = inject(WishlistService);
+  auth = inject(AuthService);
 
   categories = this.productService.getCategories();
 
@@ -28,6 +32,7 @@ export class Header {
 
   offers: string[] = [
     'Free shipping above ₹999',
+    'Cash on Delivery available',
     'New arrivals every Friday',
     'Handcrafted in Kashmir',
     'Authentic certified products',
@@ -49,7 +54,11 @@ export class Header {
 
   shopCategory(slug: string): void {
     this.closeMenu();
-    this.router.navigate(['/shop'], { queryParams: { category: slug } });
+    if (slug === 'all') {
+      void this.router.navigate(['/shop']);
+    } else {
+      void this.router.navigate(['/category', slug]);
+    }
   }
 
   openSearch(): void {
@@ -61,5 +70,10 @@ export class Header {
   openBag(): void {
     this.closeMenu();
     this.cart.openDrawer();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu();
   }
 }

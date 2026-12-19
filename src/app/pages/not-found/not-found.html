@@ -1,0 +1,28 @@
+<div class="container not-found">
+  <p class="code" aria-hidden="true">404</p>
+  <span class="eyebrow">Page not found</span>
+  <h1>This thread leads nowhere.</h1>
+  <p class="lead">
+    The page you are looking for may have moved, or the link may have a typo.
+    Search the collection, or start from a popular category.
+  </p>
+
+  <form class="search-form" (ngSubmit)="submit()" role="search">
+    <label class="sr-only" for="not-found-search">Search products</label>
+    <input class="input" id="not-found-search" type="search" name="q"
+           placeholder="Search shawls, kurtas, jewellery…"
+           [ngModel]="query()" (ngModelChange)="query.set($event)">
+    <button type="submit" class="btn btn--primary">Search</button>
+  </form>
+
+  <nav class="popular" aria-label="Popular categories">
+    @for (cat of popularCategories; track cat.slug) {
+      <a class="popular-chip" [routerLink]="['/category', cat.slug]">{{ cat.name }}</a>
+    }
+  </nav>
+
+  <p class="home-link">
+    <a class="btn btn--outline" routerLink="/">Back to Home</a>
+    <a class="btn btn--primary" routerLink="/shop">Shop All Products</a>
+  </p>
+</div>

@@ -1,10 +1,12 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FREE_SHIPPING_ABOVE } from '../../../core/config';
 import { formatINR } from '../../../core/models/product.model';
 import { CartItem, CartService } from '../../../core/services/cart.service';
 
 // Slide-in bag drawer, same pattern as the mobile menu in the header
-// but coming in from the right side.
+// but coming in from the right side. Checkout itself lives on the
+// /checkout page — the drawer just previews the bag.
 @Component({
   selector: 'app-cart-drawer',
   imports: [RouterLink],
@@ -14,44 +16,28 @@ import { CartItem, CartService } from '../../../core/services/cart.service';
 export class CartDrawer {
   cart = inject(CartService);
 
-  // shown after clicking checkout — there is no payment backend in
-  // this assignment, so I just confirm the order and empty the bag
-  orderPlaced = signal(false);
-
-  // free shipping above ₹999, same as the offer bar says
-  freeShippingAbove = 999;
-  amountForFreeShipping = computed(() =>
-    Math.max(0, this.freeShippingAbove - this.cart.subtotal()),
-  );
-
+  freeShippingAbove = FREE_SHIPPING_ABOVE;
   subtotalText = computed(() => formatINR(this.cart.subtotal()));
-  amountForFreeShippingText = computed(() => formatINR(this.amountForFreeShipping()));
+  amountForFreeShippingText = computed(() => formatINR(this.cart.amountForFreeShipping()));
 
   lineTotal(item: CartItem): string {
-    return formatINR(item.product.price * item.quantity);
+    return formatINR(item.unitPrice * item.quantity);
   }
 
   unitPrice(item: CartItem): string {
-    return formatINR(item.product.price);
+    return formatINR(item.unitPrice);
   }
 
   changeQty(item: CartItem, by: number): void {
-    this.cart.updateQuantity(item.product.id, item.size, item.quantity + by);
+    this.cart.updateQuantity(item, item.quantity + by);
   }
 
   removeItem(item: CartItem): void {
-    this.cart.remove(item.product.id, item.size);
-  }
-
-  checkout(): void {
-    this.cart.clear();
-    this.orderPlaced.set(true);
+    this.cart.remove(item);
   }
 
   close(): void {
     this.cart.closeDrawer();
-    // reset the confirmation so the next open shows the bag normally
-    this.orderPlaced.set(false);
   }
 
   @HostListener('document:keydown.escape')

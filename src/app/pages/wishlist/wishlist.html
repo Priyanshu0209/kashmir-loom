@@ -1,0 +1,69 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>Wishlist</span></p>
+    <h1>Your Wishlist @if (wishlist.count() > 0) { <span class="head-count">({{ wishlist.count() }})</span> }</h1>
+    <p class="lead">
+      @if (auth.isLoggedIn()) { Saved to your account, on every device. }
+      @else { Saved on this device — <a class="text-link" routerLink="/login" [queryParams]="{ returnUrl: '/wishlist' }">sign in</a> to keep it everywhere. }
+    </p>
+  </div>
+</section>
+
+<div class="container wishlist-wrap">
+  @if (wishlist.loading() && wishlist.items().length === 0) {
+    <div class="skeleton-grid" role="status" aria-label="Loading your wishlist">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
+      }
+    </div>
+  } @else if (wishlist.items().length === 0) {
+    <div class="empty-state">
+      <h2>Nothing saved yet</h2>
+      <p>Tap the heart on any product and it will wait for you here.</p>
+      <a class="btn btn--primary" routerLink="/shop">Browse the Collection</a>
+    </div>
+  } @else {
+    @if (wishlist.syncError()) {
+      <div class="notice" role="status">
+        <p>We could not sync your wishlist with your account just now. Your saved pieces below are safe on this device.</p>
+        <button type="button" class="btn btn--outline btn--small" (click)="retrySync()">Retry</button>
+      </div>
+    }
+    <ul class="wish-grid">
+      @for (product of wishlist.items(); track product.slug) {
+        <li class="wish-card card-box">
+          <a class="wish-media" [routerLink]="['/product', product.slug]"
+             [style.background]="'linear-gradient(150deg,' + product.palette[0] + ',' + product.palette[1] + ')'"
+             [attr.aria-label]="'View ' + product.name">
+            @if (!failedImages().has(product.slug)) {
+              <img [src]="product.image" [alt]="product.name" loading="lazy" (error)="onImgError(product.slug)">
+            }
+            @if (discount(product) > 0) { <span class="wish-badge">{{ discount(product) }}% Off</span> }
+          </a>
+          <div class="wish-body">
+            <p class="wish-rating"><span class="stars" aria-hidden="true">{{ stars(product.rating) }}</span> {{ product.rating }} ({{ product.reviews }})</p>
+            <a class="wish-name" [routerLink]="['/product', product.slug]">{{ product.name }}</a>
+            <p class="wish-price">
+              <strong>{{ money(product.price) }}</strong>
+              @if (discount(product) > 0) { <span class="wish-mrp">{{ money(product.mrp) }}</span> }
+            </p>
+            @if (product.sizes.length > 1) {
+              <div class="field">
+                <label [for]="'wish-size-' + product.slug">Size</label>
+                <select class="input" [id]="'wish-size-' + product.slug"
+                        [ngModel]="sizeFor(product)" (ngModelChange)="pickSize(product, $event)">
+                  @for (size of product.sizes; track size) { <option [value]="size">{{ size }}</option> }
+                </select>
+              </div>
+            }
+            <div class="wish-actions">
+              <button type="button" class="btn btn--primary btn--small" (click)="moveToBag(product)">Move to Bag</button>
+              <button type="button" class="btn btn--outline btn--small" (click)="wishlist.remove(product)"
+                      [attr.aria-label]="'Remove ' + product.name + ' from wishlist'">Remove</button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

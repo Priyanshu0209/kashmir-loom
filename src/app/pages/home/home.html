@@ -8,20 +8,44 @@
   </div>
 </section>
 
+<!-- shop by occasion: shortcuts for people shopping with a plan -->
+<section class="occasions" aria-label="Shop by occasion">
+  <div class="container">
+    <app-section-heading eyebrow="Shopping with a plan?" title="Shop by Occasion"></app-section-heading>
+    <div class="occasion-grid">
+      @for (occasion of occasions; track occasion.slug) {
+        <a class="occasion-card" [routerLink]="['/category', occasion.slug]" appReveal>
+          <span class="occasion-title">{{ occasion.title }}</span>
+          <span class="occasion-text">{{ occasion.text }}</span>
+          <span class="occasion-link">Shop now →</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
 <!-- bestsellers: a sideways-scrolling rail, so it does not look like the grid below it -->
 <section class="section section--sand" aria-label="Bestselling products">
   <div class="container">
     <app-section-heading eyebrow="Most loved" title="Bestsellers" linkText="Shop all" linkRoute="/shop"></app-section-heading>
   </div>
   <div class="container rail-wrap">
-    <div class="rail" role="list" aria-label="Bestsellers, scroll sideways for more">
-      @for (product of bestsellers; track product.id) {
-        <div class="rail-item" role="listitem">
-          <app-product-card [product]="product"></app-product-card>
-        </div>
-      }
-    </div>
-    <p class="rail-hint" aria-hidden="true">Scroll sideways for more →</p>
+    @if (bestsellersLoading()) {
+      <div class="skeleton-grid" role="status" aria-label="Loading bestsellers">
+        @for (n of [1, 2, 3, 4]; track n) {
+          <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
+        }
+      </div>
+    } @else {
+      <div class="rail" role="list" aria-label="Bestsellers, scroll sideways for more">
+        @for (product of bestsellers(); track product.slug) {
+          <div class="rail-item" role="listitem">
+            <app-product-card [product]="product"></app-product-card>
+          </div>
+        }
+      </div>
+      <p class="rail-hint" aria-hidden="true">Scroll sideways for more →</p>
+    }
   </div>
 </section>
 
@@ -46,6 +70,19 @@
       <a class="btn btn--outline" routerLink="/about">Read our story</a>
     </div>
   </div>
+
+  <!-- how a piece travels from the valley to your door -->
+  <div class="container craft-process">
+    <ol class="process-grid">
+      @for (step of craftSteps; track step.step) {
+        <li class="process-step" appReveal>
+          <span class="process-num" aria-hidden="true">{{ step.step }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
 </section>
 
 <app-lookbook-banner></app-lookbook-banner>
@@ -54,12 +91,25 @@
   <div class="container">
     <app-section-heading eyebrow="Just landed" title="New Arrivals" linkText="Shop all" linkRoute="/shop"></app-section-heading>
     <div class="product-grid">
-      @for (product of newArrivals; track product.id) {
+      @for (product of newArrivals; track product.slug) {
         <app-product-card [product]="product"></app-product-card>
       }
     </div>
   </div>
 </section>
+
+@if (recent.length > 0) {
+  <section class="section section--sand" aria-label="Recently viewed products">
+    <div class="container">
+      <app-section-heading eyebrow="Your trail" title="Recently Viewed" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+      <div class="product-grid">
+        @for (product of recent; track product.slug) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+    </div>
+  </section>
+}
 
 <app-testimonials></app-testimonials>
 <app-newsletter-cta></app-newsletter-cta>

@@ -1,0 +1,30 @@
+.info-wrap { padding-block: 36px 64px; max-width: 860px; }
+.info-body { display: grid; gap: 30px; }
+.info-body h2 { font-size: 1.45rem; margin-bottom: 8px; }
+.info-body p { color: var(--ink-soft); max-width: 68ch; }
+.info-body ul { color: var(--ink-soft); padding-left: 20px; display: grid; gap: 5px; margin: 0; }
+
+.faq-list { display: grid; gap: 14px; }
+.faq-item { padding: 0; overflow: hidden; }
+.faq-item summary {
+  cursor: pointer; font-weight: 700; font-size: 1.05rem;
+  padding: 19px 22px; min-height: 48px; list-style: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item summary:hover { color: var(--accent); }
+.faq-item p, .faq-item ul { margin: 0 22px 18px; color: var(--ink-soft); }
+.faq-item ul { padding-left: 20px; display: grid; gap: 5px; }
+
+.info-links {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line);
+}
+.info-links a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 9px 17px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--white); font-weight: 600; font-size: 0.92rem;
+}
+.info-links a:hover { border-color: var(--accent); color: var(--accent); }

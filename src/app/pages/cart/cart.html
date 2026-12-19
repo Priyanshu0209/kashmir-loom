@@ -1,0 +1,134 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <span>Your Bag</span></p>
+    <h1>Your Bag @if (cart.count() > 0) { <span class="head-count">({{ cart.count() }})</span> }</h1>
+    <p class="lead">Free shipping above {{ money(freeShippingAbove) }} · Cash on Delivery available</p>
+  </div>
+</section>
+
+<div class="container cart-layout">
+  @if (cart.loading() && cart.items().length === 0) {
+    <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading your bag…</p>
+  } @else if (cart.items().length === 0) {
+    <div class="empty-state">
+      <h2>Your bag is empty</h2>
+      <p>Shawls, kurtas, jewellery and more are waiting for you. Start with the bestsellers.</p>
+      <a class="btn btn--primary" routerLink="/shop">Shop the Collection</a>
+      <p class="empty-alt">Saved something for later? <a class="text-link" routerLink="/wishlist">Open your wishlist</a></p>
+    </div>
+  } @else {
+    @if (cart.syncError()) {
+      <div class="notice" role="status">
+        <p>We could not sync your bag with your account just now. Your items are safe below — please retry before checkout.</p>
+        <button type="button" class="btn btn--outline btn--small" (click)="retrySync()">Retry</button>
+      </div>
+    }
+
+    <div class="cart-columns">
+      <ul class="cart-lines">
+        @for (item of cart.items(); track item.key) {
+          <li class="cart-line card-box">
+            <a class="line-media" [routerLink]="['/product', item.productSlug]"
+               [style.background]="'linear-gradient(150deg,' + item.palette[0] + ',' + item.palette[1] + ')'"
+               [attr.aria-label]="'View ' + item.productName">
+              <img [src]="item.image" [alt]="item.productName" loading="lazy"
+                   (error)="$any($event.target).style.display='none'">
+            </a>
+            <div class="line-info">
+              <a class="line-name" [routerLink]="['/product', item.productSlug]">{{ item.productName }}</a>
+              <p class="line-meta">Size: {{ item.size }} · {{ money(item.unitPrice) }} each
+                @if (item.mrp > item.unitPrice) { <span class="line-mrp">{{ money(item.mrp) }}</span> }
+              </p>
+              @if (item.stock != null && item.stock > 0 && item.stock <= 5) {
+                <p class="line-stock">Only {{ item.stock }} left in this size</p>
+              }
+              <div class="line-row">
+                <div class="qty" [attr.aria-label]="'Quantity of ' + item.productName">
+                  <button type="button" (click)="changeQty(item, -1)" [disabled]="item.quantity <= 1"
+                          [attr.aria-label]="'Decrease quantity of ' + item.productName">−</button>
+                  <span aria-live="polite">{{ item.quantity }}</span>
+                  <button type="button" (click)="changeQty(item, 1)"
+                          [disabled]="item.stock != null && item.quantity >= item.stock"
+                          [attr.aria-label]="'Increase quantity of ' + item.productName">+</button>
+                </div>
+                <strong class="line-total">{{ lineTotal(item) }}</strong>
+              </div>
+            </div>
+            <button type="button" class="line-remove" (click)="cart.remove(item)"
+                    [attr.aria-label]="'Remove ' + item.productName + ' from bag'">✕</button>
+          </li>
+        }
+      </ul>
+
+      <aside class="summary card-box" aria-label="Order summary">
+        <h2>Order Summary</h2>
+
+        <div class="ship-progress">
+          @if (cart.amountForFreeShipping() > 0) {
+            <p>Add <strong>{{ money(cart.amountForFreeShipping()) }}</strong> more for free shipping</p>
+          } @else {
+            <p class="ship-free">You have unlocked free shipping ✓</p>
+          }
+          <div class="progress" role="progressbar" aria-label="Progress to free shipping"
+               [attr.aria-valuenow]="cart.freeShippingProgress()" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="cart.freeShippingProgress()"></span>
+          </div>
+        </div>
+
+        @if (auth.isLoggedIn()) {
+          @if (cart.coupon(); as coupon) {
+            <p class="coupon-applied">
+              Coupon <strong>{{ coupon.code }}</strong> applied
+              <button type="button" class="text-link coupon-remove" (click)="cart.removeCoupon()">Remove</button>
+            </p>
+          } @else {
+            <form class="coupon-form" (ngSubmit)="applyCoupon()">
+              <label class="sr-only" for="coupon-code">Coupon code</label>
+              <input class="input" id="coupon-code" type="text" name="coupon"
+                     placeholder="Coupon code" autocomplete="off"
+                     [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event)">
+              <button type="submit" class="btn btn--outline" [disabled]="applyingCoupon()">
+                {{ applyingCoupon() ? 'Checking…' : 'Apply' }}
+              </button>
+            </form>
+            @if (couponError()) { <p class="field-error" role="alert">{{ couponError() }}</p> }
+          }
+        } @else {
+          <p class="coupon-guest">
+            Have a coupon? <a class="text-link" routerLink="/login" [queryParams]="{ returnUrl: '/cart' }">Sign in</a> to apply it.
+          </p>
+        }
+
+        <dl class="summary-rows">
+          <div class="row"><dt>Subtotal</dt><dd>{{ money(cart.subtotal()) }}</dd></div>
+          @if (cart.mrpTotal() > cart.subtotal()) {
+            <div class="row"><dt>You save</dt><dd class="saving">{{ money(cart.mrpTotal() - cart.subtotal()) }}</dd></div>
+          }
+          @if (cart.couponDiscount() > 0) {
+            <div class="row"><dt>Coupon discount</dt><dd class="saving">− {{ money(cart.couponDiscount()) }}</dd></div>
+          }
+          <div class="row">
+            <dt>Shipping</dt>
+            <dd>@if (cart.shipping() === 0) { <span class="free">Free</span> } @else { {{ money(cart.shipping()) }} }</dd>
+          </div>
+          <div class="row row--total"><dt>Total</dt><dd>{{ money(cart.total()) }}</dd></div>
+        </dl>
+        <p class="tax-note">Inclusive of all taxes. Pay by Cash on Delivery.</p>
+
+        <a class="btn btn--primary btn--block" routerLink="/checkout">Proceed to Checkout</a>
+        <a class="btn btn--outline btn--block" routerLink="/shop">Continue Shopping</a>
+      </aside>
+    </div>
+  }
+
+  @if (recent.length > 0 && cart.items().length > 0) {
+    <section class="recent" aria-label="Recently viewed products">
+      <h2>Recently Viewed</h2>
+      <div class="product-grid">
+        @for (product of recent; track product.slug) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+    </section>
+  }
+</div>

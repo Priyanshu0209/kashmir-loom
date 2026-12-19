@@ -1,0 +1,7 @@
+/* shared bits for the sign-in / register / password pages;
+   the card itself is the global .auth-card in styles.scss */
+.auth-form { display: grid; gap: 16px; }
+.auth-forgot { margin: -4px 0 0; text-align: right; }
+.auth-forgot a { padding-block: 6px; display: inline-block; }
+.auth-terms { color: var(--muted); font-size: 0.88rem; text-align: center; margin: 0; }
+.lead { margin-bottom: 0; }
