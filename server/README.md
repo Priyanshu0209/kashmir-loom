@@ -1,0 +1,189 @@
+# 15-11 Storefront — Backend API
+
+Backend for the 15-11 storefront rebuild: catalogue, accounts, cart,
+wishlist, coupons, cash-on-delivery checkout, reviews and an admin API.
+
+**Author:** Priyanshu Pal
+
+**Stack:** Node.js + Express + TypeScript + Prisma. SQLite for local
+development (zero setup), Postgres in production. Validation with zod,
+passwords hashed with scrypt (Node's built-in crypto, so hashing never
+blocks the event loop), sessions as JWTs.
+
+## Quick start (local)
+
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run db:setup   # prisma generate + create dev.db + seed catalogue
+npm run dev        # http://localhost:4000  (Swagger UI at /api-docs)
+```
+
+The seed loads the same 14 categories and 28 products the frontend shows,
+plus two development accounts and two coupons:
+
+| Account | Email | Password | Role |
+| --- | --- | --- | --- |
+| Admin | `admin@15-11.local` | `Admin@123` | admin |
+| Demo customer | `demo@15-11.local` | `Demo@123` | user |
+
+Coupons: `WELCOME10` (10% off, min ₹999) and `FESTIVE15` (15% off, min ₹2499).
+
+> These are **development-only** credentials. Change the admin password
+> before deploying anywhere real.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with auto-reload (tsx watch) |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm start` | Run the compiled server |
+| `npm run db:push` | Sync the SQLite schema to `dev.db` |
+| `npm run db:seed` | Seed/refresh catalogue, users and coupons |
+| `npm run db:setup` | generate + push + seed in one go |
+| `npm test` | Integration tests (own seeded `prisma/test.db`) |
+
+## API overview
+
+Base URL: `http://localhost:4000/api/v1`. All responses are JSON; errors
+look like `{ "error": "message" }`. Routes marked 🔒 need an
+`Authorization: Bearer <token>` header (token comes from register/login).
+Full interactive docs: **`/api-docs`** (Swagger UI), raw spec at
+`/api/v1/openapi.json`.
+
+| Method & path | Auth | Purpose |
+| --- | --- | --- |
+| `GET /health` | – | Health check |
+| `GET /categories` | – | Categories with product counts |
+| `GET /products` | – | List: `search, category, minPrice, maxPrice, minRating, inStock, sort (price-asc/price-desc/discount/rating/newest/popular), page, limit` |
+| `GET /products/:slug` | – | Product detail |
+| `GET /products/:slug/related` | – | Related products |
+| `GET /products/:slug/reviews` | – | Reviews for a product |
+| `POST /products/:slug/reviews` | 🔒 | Write/update your review (verified-purchase flag set automatically) |
+| `POST /auth/register` | – | Create account → `{ token, user }` |
+| `POST /auth/login` | – | Log in → `{ token, user }` |
+| `GET /auth/me` | 🔒 | Current user |
+| `POST /auth/logout` | 🔒 | Log out (client discards the token) |
+| `POST /auth/forgot-password` | – | Start password reset (see note below) |
+| `POST /auth/reset-password` | – | Finish password reset |
+| `GET /cart` | 🔒 | Your cart with server-priced totals |
+| `POST /cart/items` | 🔒 | Add `{ productSlug, size, quantity }` |
+| `PATCH /cart/items/:id` | 🔒 | Change quantity |
+| `DELETE /cart/items/:id` | 🔒 | Remove item |
+| `POST /cart/merge` | 🔒 | Merge a guest cart after login (capped by stock) |
+| `GET /wishlist` | 🔒 | Wishlist products |
+| `POST /wishlist` | 🔒 | Add `{ productSlug }` |
+| `DELETE /wishlist/:slug` | 🔒 | Remove from wishlist |
+| `GET/POST /addresses` | 🔒 | List / save addresses |
+| `PATCH/DELETE /addresses/:id` | 🔒 | Edit / delete your address |
+| `POST /coupons/validate` | 🔒 | Preview a coupon against your cart |
+| `POST /orders` | 🔒 | Checkout (COD). Send `addressId` **or** inline `address`, optional `couponCode`. Prices are recalculated on the server — client-sent prices are ignored. Free shipping ≥ ₹999, else ₹79. |
+| `GET /orders` | 🔒 | Your orders |
+| `GET /orders/:id` | 🔒 | One order (yours, or any order for admin) |
+| `POST /orders/:id/cancel` | 🔒 | Cancel a placed/confirmed order (restocks) |
+| `POST /newsletter` | – | Subscribe (duplicates get a friendly message) |
+| `POST /contact` | – | Save a contact message |
+| `GET /admin/stats` | 🔒 admin | Orders, revenue, users, products, low stock, recent orders |
+| `GET /admin/orders` | 🔒 admin | All orders |
+| `PATCH /admin/orders/:id/status` | 🔒 admin | `placed/confirmed/shipped/delivered/cancelled` (delivered COD ⇒ paid; cancelling restocks) |
+| `POST /admin/products` | 🔒 admin | Create product (with `variants: [{size, stock}]`) |
+| `PATCH /admin/products/:id` | 🔒 admin | Edit product |
+| `DELETE /admin/products/:id` | 🔒 admin | Soft delete (hidden from shop, order history kept) |
+| `PATCH /admin/products/:id/stock` | 🔒 admin | Set stock for one size |
+
+### Password reset note
+
+No email provider is wired up yet, so `POST /auth/forgot-password` stores a
+hashed, 1-hour reset token and — **only outside production** — returns the
+raw `resetToken` in the response so the flow can be tested end to end.
+In production it returns just the generic message; hook an email sender
+into `src/routes/auth.ts` where the TODO is.
+
+## Project layout
+
+```
+server/
+  prisma/
+    schema.prisma            # local dev (SQLite)
+    schema.postgres.prisma   # production (Postgres), identical models
+    seed.ts / seed-data.ts   # catalogue + dev users + coupons
+  src/
+    index.ts        # start server, graceful shutdown
+    app.ts          # express setup: helmet, cors, rate limits, routes
+    config.ts       # env settings + shipping rules
+    db.ts           # shared Prisma client
+    openapi.ts      # hand-written OpenAPI spec
+    middleware/     # auth (JWT), error handling
+    routes/         # auth, catalog, cart, account, orders, misc, admin
+    utils/          # serializers, cart helpers
+  tests/            # vitest + supertest integration tests
+```
+
+Design choices worth knowing:
+
+- **Money is integer rupees** everywhere — no float rounding surprises.
+- **Checkout is one database transaction**: stock check, stock decrement,
+  order creation and cart clearing either all happen or none do.
+- **Orders snapshot** product name/size/price and the delivery address, so
+  later catalogue edits never rewrite order history.
+- **No database enums/Json columns**, so the SQLite and Postgres schemas
+  stay identical; allowed values are validated with zod in the API layer.
+
+## Production: switching to Postgres
+
+1. Create a Postgres database (Neon, Supabase, Railway, …) and copy its
+   connection string.
+2. Set `DATABASE_URL` to that string (with `?sslmode=require` if your
+   provider asks for it).
+3. Generate the client and create tables from the Postgres schema:
+
+   ```bash
+   npm run db:generate:prod
+   npx prisma db push --schema prisma/schema.postgres.prisma
+   # or, for migration history: npx prisma migrate dev --schema prisma/schema.postgres.prisma
+   npm run db:seed
+   ```
+
+4. Build and run: `npm run build && npm start`.
+
+The only difference between the two schema files is the datasource
+provider — models, relations and indexes are identical.
+
+## Deployment notes (Render / Railway + Neon/Supabase)
+
+- **Build command:** `npm install && npm run db:generate:prod && npm run build`
+- **Start command:** `npx prisma db push --schema prisma/schema.postgres.prisma && npm start`
+  (run the seed once manually, or add `npm run db:seed` the first time —
+  it is idempotent).
+- **Environment variables:**
+
+  | Variable | Value |
+  | --- | --- |
+  | `DATABASE_URL` | Postgres connection string from Neon/Supabase |
+  | `JWT_SECRET` | Long random string (never reuse the dev default) |
+  | `NODE_ENV` | `production` |
+  | `CORS_ORIGIN` | Your frontend origin, e.g. `https://your-store.example` (not `*`) |
+  | `PORT` | Provided by the platform; the server reads it automatically |
+
+- Change the seeded admin password immediately after first deploy.
+- Free tiers sleep when idle — the first request after a nap can take
+  ~30 seconds. That is the platform, not the API.
+
+## Load test
+
+`scripts/load-test.mjs` runs 200 virtual shoppers against a local server
+(70% browsing, 15% search, 10% cart, 5% checkout, with human-like pauses):
+
+```bash
+node scripts/load-test.mjs http://localhost:4000/api/v1 200 30
+node scripts/e2e-flow.mjs   # full register -> checkout -> admin flow
+```
+
+Last local run (19 Dec 2026, SQLite, same machine): 6,535 requests in
+30s, 0 errors, p50 26ms, p95 713ms, 306 completed checkouts. Getting
+there took a few fixes worth knowing about: a catalogue cache (15s,
+cleared on writes), SQLite WAL mode with a single queued connection,
+scrypt instead of pure-JS bcrypt, and rate limits that do not punish
+shared IPs. On Postgres these numbers should only improve.

@@ -1,0 +1,243 @@
+// 15-11 storefront — database schema (local development, SQLite).
+// Author: Priyanshu Pal
+//
+// The same models exist in schema.postgres.prisma for production; only the
+// datasource provider differs. To keep both files valid, fields use plain
+// String/Int/Float/Boolean types (no database enums, no Json columns) and
+// the allowed values are validated in the API layer with zod instead.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  // "user" or "admin" — checked in middleware, not by the database.
+  role         String    @default("user")
+  // Only the SHA-256 hash of the reset token is stored, never the token itself.
+  resetTokenHash   String?
+  resetTokenExpiry DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+  addresses     Address[]
+  orders        Order[]
+  reviews       Review[]
+
+  @@index([role])
+}
+
+model Category {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique
+  name        String
+  blurb       String @default("")
+  image       String @default("")
+  // Two gradient stops for the card tint, e.g. "#7a4b2a" and "#c99a5b".
+  paletteFrom String @default("#333333")
+  paletteTo   String @default("#777777")
+
+  products Product[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  // Prices are whole rupees. Money maths stays in integers, no float rounding.
+  price       Int
+  mrp         Int
+  rating      Float    @default(0)
+  reviewCount Int      @default(0)
+  image       String   @default("")
+  paletteFrom String   @default("#333333")
+  paletteTo   String   @default("#777777")
+  description String   @default("")
+  // Highlights joined with "|" — SQLite has no array type, and a delimiter
+  // string keeps the Postgres schema identical.
+  highlights  String   @default("")
+  // Lowercased name + category + description, so search is case-insensitive
+  // on both SQLite and Postgres without provider-specific query options.
+  searchText  String   @default("")
+  isNew       Boolean  @default(false)
+  isTrending  Boolean  @default(false)
+  // Soft delete: admin "delete" flips this off so old orders keep their
+  // product reference. Public queries only ever return isActive products.
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  variants      ProductVariant[]
+  wishlistItems WishlistItem[]
+  orderItems    OrderItem[]
+  reviews       Review[]
+
+  @@index([categoryId])
+  @@index([price])
+  @@index([rating])
+  @@index([isActive, isTrending])
+}
+
+model ProductVariant {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String
+  stock     Int     @default(0)
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([productId, size])
+  @@index([stock])
+}
+
+model CartItem {
+  id        Int            @id @default(autoincrement())
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId Int
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int            @default(1)
+  createdAt DateTime       @default(now())
+
+  @@unique([userId, variantId])
+}
+
+model WishlistItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Address {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  phone     String
+  line1     String
+  line2     String   @default("")
+  city      String
+  state     String
+  pincode   String
+  createdAt DateTime @default(now())
+
+  orders Order[]
+
+  @@index([userId])
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+  addressId     Int?
+  address       Address? @relation(fields: [addressId], references: [id])
+  // placed -> confirmed -> shipped -> delivered, or cancelled.
+  status        String   @default("placed")
+  paymentMethod String   @default("COD")
+  // pending -> paid (marked paid when a COD order is delivered).
+  paymentStatus String   @default("pending")
+  // All amounts in whole rupees, calculated on the server at checkout.
+  subtotal      Int
+  discount      Int      @default(0)
+  shipping      Int      @default(0)
+  total         Int
+  couponCode    String?
+  // Address snapshot: copied at order time so editing/deleting a saved
+  // address later never rewrites what an old order was shipped to.
+  shipFullName  String
+  shipPhone     String
+  shipLine1     String
+  shipLine2     String   @default("")
+  shipCity      String
+  shipState     String
+  shipPincode   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  items OrderItem[]
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id          Int             @id @default(autoincrement())
+  orderId     Int
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product         @relation(fields: [productId], references: [id])
+  variantId   Int?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  // Name/size/price are snapshots: if the product is renamed or repriced
+  // later, the order history still shows what the customer actually bought.
+  productName String
+  size        String
+  unitPrice   Int
+  quantity    Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Review {
+  id               Int      @id @default(autoincrement())
+  userId           Int
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId        Int
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rating           Int
+  title            String   @default("")
+  body             String   @default("")
+  verifiedPurchase Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // One review per user per product; posting again edits the existing one.
+  @@unique([userId, productId])
+  @@index([productId, createdAt])
+}
+
+model Coupon {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  percentOff  Int
+  minSubtotal Int       @default(0)
+  active      Boolean   @default(true)
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model NewsletterSubscriber {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String   @default("")
+  message   String
+  createdAt DateTime @default(now())
+}

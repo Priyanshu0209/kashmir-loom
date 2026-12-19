@@ -1,0 +1,99 @@
+// Functions that shape database rows into the JSON the frontend consumes.
+// Keeping this in one file means the product shape is identical everywhere
+// (listing, detail, wishlist, related) instead of drifting per route.
+// Author: Priyanshu Pal
+
+import { Category, Order, OrderItem, Product, ProductVariant } from '@prisma/client';
+
+export type ProductWithRelations = Product & {
+  category: Category;
+  variants: ProductVariant[];
+};
+
+// Prisma include used whenever we return a product to the client.
+export const productInclude = {
+  category: true,
+  variants: { orderBy: { id: 'asc' as const } },
+};
+
+export function serializeProduct(product: ProductWithRelations) {
+  const stock = product.variants.reduce((sum, v) => sum + v.stock, 0);
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    category: product.category.slug,
+    price: product.price,
+    mrp: product.mrp,
+    rating: product.rating,
+    reviews: product.reviewCount,
+    isNew: product.isNew,
+    isTrending: product.isTrending,
+    description: product.description,
+    highlights: product.highlights ? product.highlights.split('|') : [],
+    sizes: product.variants.map((v) => v.size),
+    variants: product.variants.map((v) => ({ id: v.id, size: v.size, stock: v.stock })),
+    image: product.image,
+    palette: [product.paletteFrom, product.paletteTo],
+    stock,
+  };
+}
+
+export function serializeCategory(category: Category, productCount: number) {
+  return {
+    slug: category.slug,
+    name: category.name,
+    blurb: category.blurb,
+    image: category.image,
+    palette: [category.paletteFrom, category.paletteTo],
+    productCount,
+  };
+}
+
+export function serializeOrder(order: Order & { items: OrderItem[] }) {
+  return {
+    id: order.id,
+    status: order.status,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    subtotal: order.subtotal,
+    discount: order.discount,
+    shipping: order.shipping,
+    total: order.total,
+    couponCode: order.couponCode,
+    address: {
+      fullName: order.shipFullName,
+      phone: order.shipPhone,
+      line1: order.shipLine1,
+      line2: order.shipLine2,
+      city: order.shipCity,
+      state: order.shipState,
+      pincode: order.shipPincode,
+    },
+    items: order.items.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      productName: item.productName,
+      size: item.size,
+      unitPrice: item.unitPrice,
+      quantity: item.quantity,
+      lineTotal: item.unitPrice * item.quantity,
+    })),
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+  };
+}
+
+// Lowercased haystack for case-insensitive search on both databases.
+export function buildSearchText(name: string, categoryName: string, description: string): string {
+  return `${name} ${categoryName} ${description}`.toLowerCase();
+}
+
+// "Handwoven Pashmina Shawl!" -> "handwoven-pashmina-shawl"
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
