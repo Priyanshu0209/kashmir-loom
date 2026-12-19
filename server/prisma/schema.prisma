@@ -200,7 +200,11 @@ model Order {
   // Razorpay bookkeeping. Amounts are never taken from the browser;
   // the Razorpay order is created server-side from this order's total.
   paymentProvider  String    @default("")
-  razorpayOrderId  String?   @unique
+  // Index hai, unique nahi: live DB par unique lagane se Prisma
+  // db push data-loss warning par ruk jaata tha. Duplicate webhook
+  // PaymentEvent.eventId ki unique key rok deti hai, aur Razorpay
+  // order id hum khud server se banate hain.
+  razorpayOrderId  String?
   razorpayPaymentId String?
   paidAt           DateTime?
   // All amounts in whole rupees, calculated on the server at checkout.
@@ -227,6 +231,7 @@ model Order {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([paymentStatus])
+  @@index([razorpayOrderId])
 }
 
 model OrderItem {

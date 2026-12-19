@@ -150,7 +150,7 @@ paymentRouter.post(
     const amountPaise = Number(payment['amount'] || 0);
 
     const order = razorpayOrderId
-      ? await prisma.order.findUnique({ where: { razorpayOrderId } })
+      ? await prisma.order.findFirst({ where: { razorpayOrderId } })
       : null;
 
     const eventId =
