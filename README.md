@@ -69,10 +69,20 @@ Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
   carries its maker, technique, origin and making time. It is in the
   database schema, the seed data and the search index, not painted on
   the frontend.
+- **Karigar ki Dukaan** — the home page opens with a maker, not a
+  banner: who wove the piece, how many days it took, what it costs.
+  Makers are real database rows with their own API (`/makers`,
+  `/makers/:slug`), there is an "abhi loom par" strip of pieces
+  currently being made, and a Safar map from Srinagar/Lucknow to
+  your door — tap a place to see what comes from there.
 - **Buy** — guest cart that merges into your account when you log in,
-  wishlist, address book, coupon codes, cash-on-delivery checkout.
-  Prices and stock are always re-checked on the server, so a tampered
-  request cannot change what an order costs.
+  wishlist, address book, coupon codes, and checkout with UPI, card,
+  netbanking, wallet (Razorpay) or cash on delivery. Prices and stock
+  are always re-checked on the server, so a tampered request cannot
+  change what an order costs, and an online order is only marked paid
+  after the Razorpay signature verifies on the server. Until Razorpay
+  keys are added the online options say so plainly and COD carries on
+  (setup steps in `server/README.md`).
 - **Loom to Door** — order list and an order page that follows the
   parcel placed → confirmed → shipped → delivered, with cancellation
   while the order is still early.
@@ -92,7 +102,7 @@ src/            Angular frontend (standalone components, lazy routes)
   app/pages/    home, shop, product, cart, checkout, account, orders...
   app/shared/   header, footer, product card, search, cart drawer
 server/         Express + TypeScript API
-  src/routes/   auth, catalogue, cart, account, orders, admin
+  src/routes/   auth, catalogue, makers, payments, cart, account, orders, admin
   prisma/       schema (SQLite local / Postgres prod) and seed data
   tests/        API integration tests
   scripts/      end-to-end flow check and the 200-user load test
@@ -116,7 +126,7 @@ A few decisions I made along the way:
 ## Testing
 
 ```bash
-cd server && npm test                    # 30 API integration tests
+cd server && npm test                    # 41 API integration tests
 node server/scripts/e2e-flow.mjs         # register -> checkout -> admin
 node server/scripts/load-test.mjs        # 200 virtual shoppers, 30s
 npx ng build                             # production frontend build

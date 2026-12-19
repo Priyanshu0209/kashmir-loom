@@ -18,6 +18,9 @@ import { addressRouter, wishlistRouter } from './routes/account';
 import { couponRouter, orderRouter } from './routes/orders';
 import { miscRouter } from './routes/misc';
 import { adminRouter } from './routes/admin';
+import { makerRouter } from './routes/makers';
+import { paymentRouter } from './routes/payments';
+import { prisma } from './db';
 import { clearCatalogCache } from './utils/cache';
 
 export const app = express();
@@ -26,7 +29,14 @@ export const app = express();
 // (rate limiting depends on it).
 app.set('trust proxy', 1);
 
-app.use(helmet());
+app.use(
+  helmet({
+    // API JSON deta hai, page nahi — CSP yahan matlab ki nahi, baaki
+    // headers (nosniff, frameguard, HSTS) helmet khud laga deta hai.
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+);
 app.use(
   cors({
     // CORS_ORIGIN can be "*" (local dev) or a comma-separated allowlist.
@@ -36,6 +46,9 @@ app.use(
         : config.corsOrigin.split(',').map((origin) => origin.trim()),
   }),
 );
+// Razorpay webhook ka signature asli raw body par banta hai, isliye
+// is ek route ko JSON parser se pehle raw rakho.
+app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json', limit: '100kb' }));
 app.use(express.json({ limit: '100kb' }));
 
 // Small request logger: method, path, status and how long it took.
@@ -43,7 +56,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   const startedAt = Date.now();
   res.on('finish', () => {
     if (config.nodeEnv !== 'test') {
-      console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`);
+      console.log(`${req.method} ${req.path} ${res.statusCode} ${Date.now() - startedAt}ms`);
     }
   });
   next();
@@ -69,8 +82,31 @@ const authLimiter = rateLimit({
 
 const api = express.Router();
 
-api.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'kashmir-loom-server', time: new Date().toISOString() });
+// Health matlab sirf "process zinda hai" nahi — database jawab de
+// raha hai ya nahi, ye bhi batao. DB down ho to 503, taaki uptime
+// check aur hum dono ko sach pata chale.
+api.get('/health', async (req, res) => {
+  const startedAt = Date.now();
+  try {
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('db timeout')), 2500)),
+    ]);
+    res.json({
+      status: 'ok',
+      service: 'kashmir-loom-server',
+      database: 'up',
+      dbMs: Date.now() - startedAt,
+      time: new Date().toISOString(),
+    });
+  } catch {
+    res.status(503).json({
+      status: 'degraded',
+      service: 'kashmir-loom-server',
+      database: 'down',
+      time: new Date().toISOString(),
+    });
+  }
 });
 api.get('/openapi.json', (req, res) => {
   res.json(openApiSpec);
@@ -78,6 +114,8 @@ api.get('/openapi.json', (req, res) => {
 
 api.use('/auth', authLimiter, authRouter);
 api.use('/', catalogRouter);
+api.use('/', makerRouter);
+api.use('/payments', paymentRouter);
 api.use('/cart', cartRouter);
 api.use('/wishlist', wishlistRouter);
 api.use('/addresses', addressRouter);

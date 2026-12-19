@@ -40,7 +40,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     let payload: jwt.JwtPayload;
     try {
-      payload = jwt.verify(token, config.jwtSecret) as jwt.JwtPayload;
+      payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
     } catch {
       throw new ApiError(401, 'Your session has expired, please log in again');
     }

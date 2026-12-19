@@ -50,6 +50,31 @@ model Category {
   products Product[]
 }
 
+// Ek karigar, uski dukaan. Products point here so the maker is real
+// data with a profile, not just a name typed on each product. The
+// Craft Passport fields stay on Product as the snapshot that was
+// true when that piece was listed.
+model Maker {
+  id              Int      @id @default(autoincrement())
+  slug            String   @unique
+  name            String
+  craft           String   @default("")
+  place           String   @default("")
+  yearsExperience Int      @default(0)
+  // Short plain bio in our own words, and the handwritten-style note
+  // shown on the maker's card in the shop.
+  bio             String   @default("")
+  note            String   @default("")
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  products Product[]
+
+  @@index([place])
+  @@index([isActive])
+}
+
 model Product {
   id             Int      @id @default(autoincrement())
   slug           String   @unique
@@ -68,6 +93,8 @@ model Product {
   // Craft Passport: who made this piece, how, where, and how long it
   // took. It is the one thing a factory listing can never copy, so it
   // travels with the product everywhere the API sends it.
+  makerId        Int?
+  maker          Maker?   @relation(fields: [makerId], references: [id])
   makerName      String   @default("")
   craftTechnique String   @default("")
   originPlace    String   @default("")
@@ -92,8 +119,11 @@ model Product {
   reviews       Review[]
 
   @@index([categoryId])
+  @@index([makerId])
+  @@index([originPlace])
   @@index([price])
   @@index([rating])
+  @@index([isActive, categoryId])
   @@index([isActive, isTrending])
 }
 
@@ -121,6 +151,7 @@ model CartItem {
   createdAt DateTime       @default(now())
 
   @@unique([userId, variantId])
+  @@index([userId])
 }
 
 model WishlistItem {
@@ -160,9 +191,18 @@ model Order {
   address       Address? @relation(fields: [addressId], references: [id])
   // placed -> confirmed -> shipped -> delivered, or cancelled.
   status        String   @default("placed")
+  // COD, UPI, CARD, NETBANKING or WALLET — what the customer picked.
   paymentMethod String   @default("COD")
-  // pending -> paid (marked paid when a COD order is delivered).
+  // pending -> paid, or failed (online payment did not go through,
+  // order stays unpaid and can be retried), or cancelled.
+  // COD orders turn paid when delivered and cash is collected.
   paymentStatus String   @default("pending")
+  // Razorpay bookkeeping. Amounts are never taken from the browser;
+  // the Razorpay order is created server-side from this order's total.
+  paymentProvider  String    @default("")
+  razorpayOrderId  String?   @unique
+  razorpayPaymentId String?
+  paidAt           DateTime?
   // All amounts in whole rupees, calculated on the server at checkout.
   subtotal      Int
   discount      Int      @default(0)
@@ -184,7 +224,9 @@ model Order {
   items OrderItem[]
 
   @@index([userId, status])
+  @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@index([paymentStatus])
 }
 
 model OrderItem {
@@ -247,4 +289,18 @@ model ContactMessage {
   subject   String   @default("")
   message   String
   createdAt DateTime @default(now())
+}
+
+// Razorpay webhook deliveries we have already processed. Razorpay
+// retries webhooks until it gets a 200, so the event id is unique
+// here and a repeat delivery becomes a harmless no-op.
+model PaymentEvent {
+  id        Int      @id @default(autoincrement())
+  provider  String   @default("razorpay")
+  eventId   String   @unique
+  type      String
+  orderId   Int?
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
 }

@@ -31,7 +31,7 @@ export const openApiSpec = {
     },
   },
   paths: {
-    '/health': { get: { summary: 'Health check', responses: { 200: ok('Server is up') } } },
+    '/health': { get: { summary: 'Health check (database connectivity included)', responses: { 200: ok('Server is up') } } },
     '/categories': { get: { summary: 'List categories with product counts', responses: { 200: ok('Categories') } } },
     '/products': {
       get: {
@@ -211,7 +211,7 @@ export const openApiSpec = {
     '/orders': {
       get: { summary: 'Your orders', security: [{ bearerAuth: [] }], responses: { 200: ok('Orders') } },
       post: {
-        summary: 'Place an order from your cart (COD; prices recalculated server-side)',
+        summary: 'Place an order from your cart (COD or Razorpay online; total recalculated server-side, online returns a payment session)',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -234,7 +234,7 @@ export const openApiSpec = {
                     },
                   },
                   couponCode: { type: 'string' },
-                  paymentMethod: { type: 'string', enum: ['COD'] },
+                  paymentMethod: { type: 'string', enum: ['COD', 'UPI', 'CARD', 'NETBANKING', 'WALLET'] },
                 },
               },
             },
@@ -248,6 +248,39 @@ export const openApiSpec = {
     },
     '/orders/{id}/cancel': {
       post: { summary: 'Cancel your order (placed/confirmed only, restocks)', security: [{ bearerAuth: [] }], responses: { 200: ok('Cancelled order'), 400: errorResponse } },
+    },
+    '/makers': {
+      get: { summary: 'Karigar list with dukaan stats (place filter, paginated)', responses: { 200: ok('Makers') } },
+    },
+    '/makers/{slug}': {
+      get: { summary: 'One karigar with their products', responses: { 200: ok('Maker'), 404: errorResponse } },
+    },
+    '/places': {
+      get: { summary: 'Places the catalogue comes from (Safar map)', responses: { 200: ok('Places') } },
+    },
+    '/payments/config': {
+      get: { summary: 'Online payment on/off + Razorpay key id (secret kabhi nahi)', responses: { 200: ok('Payment config') } },
+    },
+    '/payments/verify': {
+      post: {
+        summary: 'Verify Razorpay signature and mark the order paid',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', properties: {
+            razorpay_order_id: { type: 'string' },
+            razorpay_payment_id: { type: 'string' },
+            razorpay_signature: { type: 'string' },
+          } } } },
+        },
+        responses: { 200: ok('Verified order'), 400: errorResponse },
+      },
+    },
+    '/payments/orders/{id}/retry': {
+      post: { summary: 'Fresh Razorpay order for an unpaid online order', security: [{ bearerAuth: [] }], responses: { 200: ok('Payment session'), 400: errorResponse, 404: errorResponse } },
+    },
+    '/payments/webhook': {
+      post: { summary: 'Razorpay webhook (signature + idempotent event log)', responses: { 200: ok('Received'), 400: errorResponse } },
     },
     '/newsletter': { post: { summary: 'Subscribe to the newsletter', responses: { 201: ok('Message'), 200: ok('Already subscribed') } } },
     '/contact': { post: { summary: 'Send a contact message', responses: { 201: ok('Message') } } },

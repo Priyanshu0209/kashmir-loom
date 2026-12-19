@@ -13,6 +13,8 @@ import { requireAuth } from '../middleware/auth';
 import { ApiError, asyncHandler } from '../middleware/error';
 import { cartSubtotal, getCartItems } from '../utils/cart';
 import { serializeOrder } from '../utils/serialize';
+import { createRazorpayOrder, isOnlineMethod, requireRazorpay } from '../utils/razorpay';
+import { razorpay } from '../config';
 import { addressSchema } from './account';
 
 // Check a coupon against a subtotal. Shared by /coupons/validate (preview)
@@ -76,9 +78,10 @@ const checkoutSchema = z
     addressId: z.number().int().positive().optional(),
     address: addressSchema.optional(),
     couponCode: z.string().trim().max(30).optional(),
-    // Only cash on delivery for now; the field exists so online payment
-    // can be added later without changing the API shape.
-    paymentMethod: z.literal('COD').default('COD'),
+    // COD ya Razorpay se online (UPI/card/netbanking/wallet).
+    // Amount kabhi yahan se nahi aata — total server hi ginata hai,
+    // isliye browser kuch bhi bheje, daam nahi badalta.
+    paymentMethod: z.enum(['COD', 'UPI', 'CARD', 'NETBANKING', 'WALLET']).default('COD'),
   })
   .refine((data) => data.addressId !== undefined || data.address !== undefined, {
     message: 'Please choose a saved address or enter a delivery address',
@@ -89,6 +92,10 @@ orderRouter.post(
   asyncHandler(async (req, res) => {
     const body = checkoutSchema.parse(req.body);
     const userId = req.user!.id;
+
+    // Online chuna hai aur keys setup nahi hain to order banne se
+    // pehle hi saaf mana karo — aadha order aur kata stock nahi.
+    if (isOnlineMethod(body.paymentMethod)) requireRazorpay();
 
     // Resolve the delivery address: a saved one (must belong to this user)
     // or the inline address from the checkout form.
@@ -154,6 +161,7 @@ orderRouter.post(
           status: 'placed',
           paymentMethod: body.paymentMethod,
           paymentStatus: 'pending',
+          paymentProvider: isOnlineMethod(body.paymentMethod) ? 'razorpay' : '',
           subtotal,
           discount,
           shipping,
@@ -184,20 +192,66 @@ orderRouter.post(
       return created;
     }, { maxWait: 20000, timeout: 20000 });
 
+    // Online hai to Razorpay order ab banao — amount hamare total se.
+    // Ye fail ho jaye to order unpaid/failed rehta hai aur customer
+    // order page se retry kar sakta hai; jhoothi paid kabhi nahi.
+    if (isOnlineMethod(body.paymentMethod)) {
+      try {
+        const razorpayOrder = await createRazorpayOrder(order.id, order.total);
+        await prisma.order.update({
+          where: { id: order.id },
+          data: { razorpayOrderId: razorpayOrder.id },
+        });
+        res.status(201).json({
+          ...serializeOrder(order),
+          payment: {
+            provider: 'razorpay',
+            keyId: razorpay.keyId,
+            razorpayOrderId: razorpayOrder.id,
+            amount: razorpayOrder.amount,
+            currency: razorpayOrder.currency,
+            method: body.paymentMethod,
+          },
+        });
+        return;
+      } catch (err) {
+        await prisma.order.update({
+          where: { id: order.id },
+          data: { paymentStatus: 'failed' },
+        });
+        throw err;
+      }
+    }
+
     res.status(201).json(serializeOrder(order));
   }),
 );
 
+const orderListQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
 orderRouter.get(
   '/',
   asyncHandler(async (req, res) => {
-    const orders = await prisma.order.findMany({
-      where: { userId: req.user!.id },
-      orderBy: { id: 'desc' },
-      include: { items: true },
-      take: 100,
+    const query = orderListQuery.parse(req.query);
+    const [total, orders] = await Promise.all([
+      prisma.order.count({ where: { userId: req.user!.id } }),
+      prisma.order.findMany({
+        where: { userId: req.user!.id },
+        orderBy: { id: 'desc' },
+        include: { items: true },
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+      }),
+    ]);
+    res.json({
+      items: orders.map(serializeOrder),
+      total,
+      page: query.page,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
     });
-    res.json({ items: orders.map(serializeOrder) });
   }),
 );
 
@@ -228,6 +282,9 @@ orderRouter.post(
       if (!existing) throw new ApiError(404, 'Order not found');
       if (existing.status !== 'placed' && existing.status !== 'confirmed') {
         throw new ApiError(400, `An order that is ${existing.status} cannot be cancelled`);
+      }
+      if (existing.paymentStatus === 'paid' && existing.paymentMethod !== 'COD') {
+        throw new ApiError(400, 'Paid online order yahan se cancel nahi hoga — refund ke liye humse baat karo, paise wapas usi account me jayenge.');
       }
 
       // Put the stock back, then mark cancelled — same transaction.

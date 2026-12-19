@@ -23,9 +23,11 @@ export const config = {
   isProduction: process.env.NODE_ENV === 'production',
   jwtSecret: jwtSecret(),
   jwtExpiresIn: '7d',
-  // "*" is fine while developing locally. In production set CORS_ORIGIN to
-  // the real frontend origin, e.g. https://your-store.example
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  // Local dev me sab chalega. Production me default sirf apni site —
+  // CORS_ORIGIN env se badal sakte ho (comma-separated list).
+  corsOrigin:
+    process.env.CORS_ORIGIN ||
+    (process.env.NODE_ENV === 'production' ? 'https://kashmir-loom.vercel.app' : '*'),
   // Per-IP request caps (15-minute window). Browsing gets plenty of room
   // because whole offices/hostels can share one public IP; login/register
   // stays tight so password guessing slows down fast.
@@ -40,3 +42,14 @@ export const SHIPPING_FEE = 79;
 export function shippingFor(subtotalAfterDiscount: number): number {
   return subtotalAfterDiscount >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
 }
+
+// Razorpay keys sirf environment se aati hain, code me kabhi nahi.
+// Getter isliye hain taaki test (aur Vercel par env badalne ke baad
+// naya instance) hamesha taaza value padhe. Keys na hon to online
+// payment honestly "setup pending" rehta hai, COD chalta rehta hai.
+export const razorpay = {
+  get keyId(): string { return process.env.RAZORPAY_KEY_ID || ''; },
+  get keySecret(): string { return process.env.RAZORPAY_KEY_SECRET || ''; },
+  get webhookSecret(): string { return process.env.RAZORPAY_WEBHOOK_SECRET || ''; },
+  get enabled(): boolean { return Boolean(this.keyId && this.keySecret); },
+};

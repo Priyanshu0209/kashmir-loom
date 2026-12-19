@@ -59,7 +59,10 @@ Full interactive docs: **`/api-docs`** (Swagger UI), raw spec at
 
 | Method & path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /health` | – | Health check |
+| `GET /health` | – | Health check, database connectivity included (503 if DB is down) |
+| `GET /makers` | – | Karigar list with dukaan stats (`place, page, limit`) |
+| `GET /makers/:slug` | – | One karigar + their products |
+| `GET /places` | – | Places the catalogue comes from (Safar map) |
 | `GET /categories` | – | Categories with product counts |
 | `GET /products` | – | List: `search, category, minPrice, maxPrice, minRating, inStock, sort (price-asc/price-desc/discount/rating/newest/popular), page, limit` |
 | `GET /products/:slug` | – | Product detail |
@@ -83,10 +86,14 @@ Full interactive docs: **`/api-docs`** (Swagger UI), raw spec at
 | `GET/POST /addresses` | 🔒 | List / save addresses |
 | `PATCH/DELETE /addresses/:id` | 🔒 | Edit / delete your address |
 | `POST /coupons/validate` | 🔒 | Preview a coupon against your cart |
-| `POST /orders` | 🔒 | Checkout (COD). Send `addressId` **or** inline `address`, optional `couponCode`. Prices are recalculated on the server — client-sent prices are ignored. Free shipping ≥ ₹999, else ₹79. |
+| `POST /orders` | 🔒 | Checkout. `paymentMethod`: `COD`, `UPI`, `CARD`, `NETBANKING` or `WALLET`. Send `addressId` **or** inline `address`, optional `couponCode`. Total is recalculated on the server — client-sent amounts are ignored. Online orders return a Razorpay `payment` session. Free shipping ≥ ₹999, else ₹79. |
 | `GET /orders` | 🔒 | Your orders |
 | `GET /orders/:id` | 🔒 | One order (yours, or any order for admin) |
 | `POST /orders/:id/cancel` | 🔒 | Cancel a placed/confirmed order (restocks) |
+| `GET /payments/config` | – | Online payment on/off + Razorpay key id (secret kabhi nahi) |
+| `POST /payments/verify` | 🔒 | Verify Razorpay signature, mark order paid |
+| `POST /payments/orders/:id/retry` | 🔒 | Fresh Razorpay order for an unpaid online order |
+| `POST /payments/webhook` | Razorpay | `payment.captured` / `payment.failed`, signature-verified, idempotent |
 | `POST /newsletter` | – | Subscribe (duplicates get a friendly message) |
 | `POST /contact` | – | Save a contact message |
 | `GET /admin/stats` | 🔒 admin | Orders, revenue, users, products, low stock, recent orders |
@@ -120,7 +127,7 @@ server/
     db.ts           # shared Prisma client
     openapi.ts      # hand-written OpenAPI spec
     middleware/     # auth (JWT), error handling
-    routes/         # auth, catalog, cart, account, orders, misc, admin
+    routes/         # auth, catalog, makers, payments, cart, account, orders, misc, admin
     utils/          # serializers, cart helpers
   tests/            # vitest + supertest integration tests
 ```
@@ -134,6 +141,48 @@ Design choices worth knowing:
   later catalogue edits never rewrite order history.
 - **No database enums/Json columns**, so the SQLite and Postgres schemas
   stay identical; allowed values are validated with zod in the API layer.
+- **Makers are real rows** (`Maker` model), products link to them, and the
+  Craft Passport fields stay on the product as the snapshot from listing
+  time. `/makers` stats come from two grouped queries, not N+1.
+- **Seed is safe on every deploy**: upserts only, and it never resets
+  stock or review aggregates, so re-seeding cannot un-sell a piece.
+- **Ownership is scoped in the query itself** (`where: { id, userId }`),
+  so another customer's order/address/cart item is a plain 404.
+- **Catalogue reads are cached 15s** and cleared on any successful write;
+  checkout always re-reads price and stock from the database.
+
+## Online payment (Razorpay) — keys kaise lagayein
+
+Checkout par UPI, card, netbanking, wallet aur COD — sab options dikhte
+hain. Jab tak Razorpay keys setup nahi hoti, online option sach bata
+deta hai ("setup ho raha hai") aur COD chalta rehta hai. Jhoothi
+payment success kabhi nahi dikhti.
+
+Keys lagane ke steps (Priyanshu ke liye):
+
+1. [razorpay.com](https://razorpay.com) par account banao (business
+   details + bank account lagega; pehle **test mode** me try kar sakte ho).
+2. Dashboard → **Settings → API Keys** → test keys generate karo.
+   `Key Id` aur `Key Secret` milega — secret sirf ek baar dikhta hai,
+   kahin safe likh lo, code/chat me kabhi mat daalo.
+3. Dashboard → **Settings → Webhooks** → naya webhook banao:
+   URL `https://kashmir-loom.vercel.app/api/v1/payments/webhook`,
+   events `payment.captured` aur `payment.failed`, aur ek secret
+   rakho (khud ka banaya hua lamba random shabd).
+4. Vercel project → **Settings → Environment Variables** me ye teen
+   daalo (Production + Preview): `RAZORPAY_KEY_ID`,
+   `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
+5. Redeploy karo. Checkout par online payment apne aap chalu ho
+   jayega — `GET /api/v1/payments/config` me `onlineEnabled: true`
+   dikhega.
+6. Test mode me Razorpay ke test UPI/card se ek order karke dekho,
+   phir live keys se badal do (step 2 me live keys alag milti hain).
+
+Payment ka hisaab server par rehta hai: Razorpay order hamare order
+total se banta hai, checkout ke baad signature
+`HMAC_SHA256(order_id|payment_id, secret)` verify hota hai tabhi
+order paid hota hai, aur webhook bhi signature + event-id se
+idempotent hai — Razorpay dobara bheje to kuch dobara nahi hota.
 
 ## Production: switching to Postgres
 

@@ -60,15 +60,33 @@ adminRouter.get(
   }),
 );
 
+const adminOrderQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  status: z.enum(['placed', 'confirmed', 'shipped', 'delivered', 'cancelled']).optional(),
+});
+
 adminRouter.get(
   '/orders',
   asyncHandler(async (req, res) => {
-    const orders = await prisma.order.findMany({
-      orderBy: { id: 'desc' },
-      include: { items: true },
-      take: 200,
+    const query = adminOrderQuery.parse(req.query);
+    const where = query.status ? { status: query.status } : {};
+    const [total, orders] = await Promise.all([
+      prisma.order.count({ where }),
+      prisma.order.findMany({
+        where,
+        orderBy: { id: 'desc' },
+        include: { items: true },
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+      }),
+    ]);
+    res.json({
+      items: orders.map(serializeOrder),
+      total,
+      page: query.page,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
     });
-    res.json({ items: orders.map(serializeOrder) });
   }),
 );
 
@@ -112,9 +130,9 @@ adminRouter.patch(
           status,
           // Cash on delivery is collected at the door, so delivery = paid.
           paymentStatus:
-            status === 'delivered'
+            status === 'delivered' && existing.paymentMethod === 'COD'
               ? 'paid'
-              : status === 'cancelled'
+              : status === 'cancelled' && existing.paymentStatus !== 'paid'
                 ? 'cancelled'
                 : existing.paymentStatus,
         },
@@ -153,6 +171,25 @@ const productSchema = z.object({
   variants: z.array(variantSchema).min(1).max(20),
 });
 
+// Product par maker ka naam aaye to Maker record bhi banao/jodo,
+// taaki admin se naya product daalne par dukaan apne aap ban jaye.
+async function upsertMaker(maker: string, craft: string, origin: string) {
+  if (!maker.trim()) return null;
+  const slug = slugify(maker);
+  return prisma.maker.upsert({
+    where: { slug },
+    create: {
+      slug,
+      name: maker,
+      craft,
+      place: origin,
+      bio: `${maker} ${origin} se hain aur ${craft.toLowerCase()} ka kaam karte hain.`,
+      note: `${origin} se, haath ka kaam`,
+    },
+    update: { craft: craft || undefined, place: origin || undefined },
+  });
+}
+
 async function findCategoryOr400(slug: string) {
   const category = await prisma.category.findUnique({ where: { slug } });
   if (!category) throw new ApiError(400, `Unknown category "${slug}"`);
@@ -175,6 +212,7 @@ adminRouter.post(
     const data = productSchema.parse(req.body);
     const category = await findCategoryOr400(data.category);
     const slug = await uniqueSlug(slugify(data.slug || data.name));
+    const maker = await upsertMaker(data.maker, data.craft, data.origin);
 
     const product = await prisma.product.create({
       data: {
@@ -187,6 +225,7 @@ adminRouter.post(
         paletteFrom: data.palette?.[0] || '#333333',
         paletteTo: data.palette?.[1] || '#777777',
         description: data.description,
+        makerId: maker?.id ?? null,
         makerName: data.maker,
         craftTechnique: data.craft,
         originPlace: data.origin,
@@ -214,6 +253,10 @@ adminRouter.patch(
     if (!existing) throw new ApiError(404, 'Product not found');
 
     const category = data.category ? await findCategoryOr400(data.category) : existing.category;
+    const maker =
+      data.maker !== undefined
+        ? await upsertMaker(data.maker, data.craft ?? existing.craftTechnique, data.origin ?? existing.originPlace)
+        : null;
     const name = data.name ?? existing.name;
     const description = data.description ?? existing.description;
 
@@ -230,6 +273,7 @@ adminRouter.patch(
           paletteFrom: data.palette?.[0] ?? existing.paletteFrom,
           paletteTo: data.palette?.[1] ?? existing.paletteTo,
           description,
+          makerId: data.maker !== undefined ? (maker?.id ?? null) : existing.makerId,
           makerName: data.maker ?? existing.makerName,
           craftTechnique: data.craft ?? existing.craftTechnique,
           originPlace: data.origin ?? existing.originPlace,

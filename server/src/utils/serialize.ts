@@ -3,16 +3,18 @@
 // (listing, detail, wishlist, related) instead of drifting per route.
 // Author: Priyanshu Pal
 
-import { Category, Order, OrderItem, Product, ProductVariant } from '@prisma/client';
+import { Category, Maker, Order, OrderItem, Product, ProductVariant } from '@prisma/client';
 
 export type ProductWithRelations = Product & {
   category: Category;
   variants: ProductVariant[];
+  maker?: Maker | null;
 };
 
 // Prisma include used whenever we return a product to the client.
 export const productInclude = {
   category: true,
+  maker: true,
   variants: { orderBy: { id: 'asc' as const } },
 };
 
@@ -36,6 +38,7 @@ export function serializeProduct(product: ProductWithRelations) {
     // Craft Passport — the maker's name goes out with every product.
     craftPassport: {
       maker: product.makerName,
+      makerSlug: product.maker?.slug ?? slugify(product.makerName),
       craft: product.craftTechnique,
       origin: product.originPlace,
       makingDays: product.makingDays,
@@ -57,12 +60,39 @@ export function serializeCategory(category: Category, productCount: number) {
   };
 }
 
+export interface MakerStats {
+  productCount: number;
+  slowestDays: number;
+  fromPrice: number | null;
+  onLoom: { productName: string; productSlug: string; makingDays: number } | null;
+}
+
+export function serializeMaker(maker: Maker, stats: MakerStats) {
+  return {
+    id: maker.id,
+    slug: maker.slug,
+    name: maker.name,
+    craft: maker.craft,
+    place: maker.place,
+    yearsExperience: maker.yearsExperience,
+    bio: maker.bio,
+    note: maker.note,
+    productCount: stats.productCount,
+    slowestDays: stats.slowestDays,
+    fromPrice: stats.fromPrice,
+    // Sabse dheere banne wala piece — "abhi loom par" wali feeling.
+    currentlyOnLoom: stats.onLoom,
+  };
+}
+
 export function serializeOrder(order: Order & { items: OrderItem[] }) {
   return {
     id: order.id,
     status: order.status,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
+    paymentProvider: order.paymentProvider,
+    paidAt: order.paidAt,
     subtotal: order.subtotal,
     discount: order.discount,
     shipping: order.shipping,
