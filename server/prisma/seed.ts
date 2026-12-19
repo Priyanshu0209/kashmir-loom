@@ -24,14 +24,14 @@ function slugify(text: string): string {
 // for the ones on the home page; the rest get a plain honest line
 // built from their craft and place.
 const MAKER_PROFILES: Record<string, { years: number; note: string }> = {
-  'Ghulam Nabi Dar': { years: 32, note: '18 din wali shawl inhi ki hai' },
-  'Shabana Bano': { years: 14, note: 'Lucknow se, sui-dhaaga haath me' },
-  'Hajira Begum': { years: 21, note: 'Anantnag ki bunai, sardi ke liye best' },
-  'Mohd. Ashraf': { years: 26, note: 'kundan ek-ek karke baithate hain' },
-  'Bilal Ahmad Wani': { years: 12, note: 'chamda wala kaam, silai haath ki' },
-  'Farooq Ahmad Bhat': { years: 19, note: 'aari ki kadhai, kurton par jaan' },
-  'Ghulam Rasool': { years: 28, note: 'zari border wali shawl inki' },
-  'Zahoor Ahmad': { years: 17, note: 'pit loom par check bunte hain' },
+  'Ghulam Nabi Dar': { years: 32, note: 'the 18-day shawl is his' },
+  'Shabana Bano': { years: 14, note: 'Lucknow, needle always in hand' },
+  'Hajira Begum': { years: 21, note: 'Anantnag weave, made for winter' },
+  'Mohd. Ashraf': { years: 26, note: 'sets every kundan stone by hand' },
+  'Bilal Ahmad Wani': { years: 12, note: 'leather work, stitched by hand' },
+  'Farooq Ahmad Bhat': { years: 19, note: 'aari embroidery that lifts a kurta' },
+  'Ghulam Rasool': { years: 28, note: 'the zari-border shawls are his' },
+  'Zahoor Ahmad': { years: 17, note: 'weaves checks on a pit loom' },
 };
 
 async function main(): Promise<void> {
@@ -69,8 +69,8 @@ async function main(): Promise<void> {
       craft: product.craft,
       place: product.origin,
       yearsExperience: years,
-      bio: `${product.maker} ${product.origin} se hain aur ${years} saal se ${product.craft.toLowerCase()} ka kaam kar rahe hain. Unke pieces yahan seedha unki dukaan se aate hain, beech me koi middleman nahi.`,
-      note: profile?.note ?? `${product.origin} se, haath ka kaam`,
+      bio: `${product.maker} is from ${product.origin} and has worked at ${product.craft.toLowerCase()} for ${years} years. Their pieces come here straight from their own workshop, with no middleman in between.`,
+      note: profile?.note ?? `from ${product.origin}, made by hand`,
       isActive: true,
     };
     const maker = await prisma.maker.upsert({
