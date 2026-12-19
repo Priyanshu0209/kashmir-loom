@@ -41,7 +41,7 @@ interface SavedItem {
   quantity: number;
 }
 
-const STORAGE_KEY = '15-11-cart';
+const STORAGE_KEY = 'kashmir-loom-cart';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {

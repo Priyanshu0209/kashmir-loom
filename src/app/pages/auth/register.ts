@@ -53,7 +53,7 @@ export class Register {
         await this.cart.mergeGuestCart();
         await this.wishlist.syncAfterLogin();
         this.submitting.set(false);
-        this.toast.success(`Welcome to 15-11, ${user.name.split(' ')[0]}.`);
+        this.toast.success(`Welcome to Kashmir Loom, ${user.name.split(' ')[0]}.`);
         void this.router.navigateByUrl(this.returnUrl);
       },
       error: err => {

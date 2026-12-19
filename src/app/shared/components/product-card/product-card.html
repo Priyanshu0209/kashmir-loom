@@ -33,6 +33,11 @@
     <h3 class="card-name">
       <a [routerLink]="['/product', product().slug]">{{ product().name }}</a>
     </h3>
+    @if (product().craftPassport; as passport) {
+      <p class="card-maker" [attr.aria-label]="'Made by ' + passport.maker + ' in ' + passport.origin + ', took ' + passport.makingDays + ' days'">
+        <span aria-hidden="true">✦</span> {{ passport.maker }} · {{ passport.origin }} · {{ passport.makingDays }} {{ passport.makingDays === 1 ? 'day' : 'days' }}
+      </p>
+    }
     <p class="card-price">
       <span class="price-now">{{ price() }}</span>
       @if (discount() > 0) {

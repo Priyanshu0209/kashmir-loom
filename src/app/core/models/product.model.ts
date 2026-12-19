@@ -1,5 +1,5 @@
 /**
- * Domain models for the 15-11 storefront.
+ * Domain models for the Kashmir Loom storefront.
  * Catalogue data comes from the API when it is reachable and from the
  * built-in list in ProductService when it is not — both are shaped
  * into these types, so components never deal with raw API payloads.
@@ -27,6 +27,14 @@ export interface ProductVariant {
   stock: number;
 }
 
+/** Who made this piece, how, where, and how long it took. */
+export interface CraftPassport {
+  maker: string;
+  craft: string;
+  origin: string;
+  makingDays: number;
+}
+
 export interface Product {
   id: number | string;
   slug: string;
@@ -49,6 +57,8 @@ export interface Product {
   /** Size-wise stock from the API. Absent for the built-in catalogue,
    *  where we honestly do not know stock levels. */
   variants?: ProductVariant[];
+  /** The maker's stamp that travels with the product. */
+  craftPassport?: CraftPassport;
   /** Total stock from the API, when it sends one. */
   stock?: number;
 }

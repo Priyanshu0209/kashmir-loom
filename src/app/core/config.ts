@@ -1,13 +1,16 @@
 /**
  * Central place for the few values that change between environments.
  *
- * API_BASE_URL points at the local backend while developing.
- * For production, change this one line to the hosted API URL
- * (for example "https://api.example.com/api/v1") and rebuild.
- * Until a backend is hosted, catalogue browsing falls back to the
- * built-in product list, so the public site keeps working.
+ * Locally the API runs on its own port; in production the same
+ * Express app is served from this site's own domain under /api/v1
+ * (Vercel serverless), so no separate API host is needed. If the API
+ * is ever unreachable, catalogue browsing falls back to the built-in
+ * product list and the shop keeps working.
  */
-export const API_BASE_URL = 'http://localhost:4000/api/v1';
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+export const API_BASE_URL = isLocalhost ? 'http://localhost:4000/api/v1' : '/api/v1';
 
 /** Orders at or above this subtotal (INR) ship free. */
 export const FREE_SHIPPING_ABOVE = 999;

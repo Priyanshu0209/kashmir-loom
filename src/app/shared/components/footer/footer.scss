@@ -53,3 +53,6 @@
 
 /* comfortable touch targets for footer links */
 .footer-col a { display: inline-flex; align-items: center; min-height: 40px; padding-block: 4px; }
+
+.footer-brand-row { display: flex; align-items: center; gap: 10px; }
+.footer-brand-row .brand-mark em { font-style: italic; color: var(--saffron); }

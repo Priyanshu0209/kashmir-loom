@@ -38,7 +38,7 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(250, 247, 242, 0.96);
+  background: rgba(248, 243, 233, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -50,15 +50,18 @@
   min-height: var(--header-h);
 }
 
-.brand { display: flex; flex-direction: column; line-height: 1.1; margin-right: auto; }
+.brand { display: flex; align-items: center; gap: 10px; line-height: 1.1; margin-right: auto; }
+.brand-words { display: flex; flex-direction: column; }
+.loom-mark { flex: none; }
+.brand-mark em { font-style: italic; color: var(--accent); }
 .brand-mark {
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.45rem; white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--ink);
 }
-.brand-tag { font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.brand-tag { font-size: 0.6rem; letter-spacing: 0.13em; white-space: nowrap; text-transform: uppercase; color: var(--gold); font-weight: 700; }
 
 .main-nav { display: none; }
 @media (min-width: 1024px) {
@@ -127,9 +130,12 @@
 
 
 @media (max-width: 560px) {
-  .header-inner { gap: 4px; }
+  .header-inner { gap: 2px; }
+  .brand { gap: 7px; }
   .brand-tag { display: none; }
-  .brand-mark { font-size: 1.35rem; }
-  .action-link { min-width: 40px; min-height: 42px; padding: 8px 6px; }
+  .brand-mark { font-size: 1.12rem; }
+  .loom-mark { width: 28px; height: 28px; }
+  .icon-btn { min-width: 38px; padding: 8px 4px; }
+  .action-link { min-width: 36px; min-height: 42px; padding: 8px 4px; }
   .header-actions { gap: 0; }
 }

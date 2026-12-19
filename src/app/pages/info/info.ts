@@ -152,7 +152,7 @@ const PAGES: Record<string, InfoPage> = {
   terms: {
     eyebrow: 'The fine print, kept short',
     title: 'Terms of Use',
-    intro: 'The agreement between you and 15-11 when you browse or buy from this store.',
+    intro: 'The agreement between you and Kashmir Loom when you browse or buy from this store.',
     sections: [
       {
         heading: 'Using the store',
@@ -179,7 +179,7 @@ const PAGES: Record<string, InfoPage> = {
       },
       {
         heading: 'Content and brand',
-        paragraphs: ['The 15-11 name, logo, product photography and copy on this site belong to 15-11 and may not be reused commercially without permission.'],
+        paragraphs: ['The Kashmir Loom name, logo, product photography and copy on this site belong to Kashmir Loom and may not be reused commercially without permission.'],
       },
       {
         heading: 'Liability',

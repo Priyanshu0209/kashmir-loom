@@ -1,25 +1,25 @@
 /* ============================================================
-   15-11 — Design System
-   "Everything. Done Better." — handcrafted in Kashmir
-   Palette: deep ink, warm ivory, Kashmiri maroon accent
-   Type: Playfair Display (display serif) + Inter (UI sans)
+   Kashmir Loom — design system
+   Woven in Kashmir. Worn everywhere.
+   Palette: walnut ink, undyed wool, chinar rust, kesar saffron
+   Type: Fraunces (display serif) + Inter (UI sans)
    ============================================================ */
 
 :root {
-  --ink: #1c1917;
-  --ink-soft: #44403c;
-  --muted: #6b6259;
-  --ivory: #faf7f2;
-  --sand: #f1e9dd;
-  --line: #e7ddd0;
-  --accent: #8c2f39;
-  --accent-dark: #6e232c;
-  --saffron: #c97b2d;
-  --gold: #8a6414;
+  --ink: #262019;
+  --ink-soft: #4a4036;
+  --muted: #776a5c;
+  --ivory: #f8f3e9;
+  --sand: #efe4d2;
+  --line: #e3d5bf;
+  --accent: #9a3b26;
+  --accent-dark: #7c2d1d;
+  --saffron: #d18a2d;
+  --gold: #96702a;
   --success: #2f7d4f;
   --white: #ffffff;
 
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   --container: 1280px;

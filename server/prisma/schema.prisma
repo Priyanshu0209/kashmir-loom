@@ -1,4 +1,4 @@
-// 15-11 storefront — database schema (local development, SQLite).
+// Kashmir Loom storefront — database schema (local development, SQLite).
 // Author: Priyanshu Pal
 //
 // The same models exist in schema.postgres.prisma for production; only the
@@ -16,17 +16,17 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
-  name         String
-  email        String    @unique
-  passwordHash String
+  id               Int       @id @default(autoincrement())
+  name             String
+  email            String    @unique
+  passwordHash     String
   // "user" or "admin" — checked in middleware, not by the database.
-  role         String    @default("user")
+  role             String    @default("user")
   // Only the SHA-256 hash of the reset token is stored, never the token itself.
   resetTokenHash   String?
   resetTokenExpiry DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   cartItems     CartItem[]
   wishlistItems WishlistItem[]
@@ -51,33 +51,40 @@ model Category {
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  slug        String   @unique
-  name        String
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
+  id             Int      @id @default(autoincrement())
+  slug           String   @unique
+  name           String
+  categoryId     Int
+  category       Category @relation(fields: [categoryId], references: [id])
   // Prices are whole rupees. Money maths stays in integers, no float rounding.
-  price       Int
-  mrp         Int
-  rating      Float    @default(0)
-  reviewCount Int      @default(0)
-  image       String   @default("")
-  paletteFrom String   @default("#333333")
-  paletteTo   String   @default("#777777")
-  description String   @default("")
+  price          Int
+  mrp            Int
+  rating         Float    @default(0)
+  reviewCount    Int      @default(0)
+  image          String   @default("")
+  paletteFrom    String   @default("#333333")
+  paletteTo      String   @default("#777777")
+  description    String   @default("")
+  // Craft Passport: who made this piece, how, where, and how long it
+  // took. It is the one thing a factory listing can never copy, so it
+  // travels with the product everywhere the API sends it.
+  makerName      String   @default("")
+  craftTechnique String   @default("")
+  originPlace    String   @default("")
+  makingDays     Int      @default(0)
   // Highlights joined with "|" — SQLite has no array type, and a delimiter
   // string keeps the Postgres schema identical.
-  highlights  String   @default("")
+  highlights     String   @default("")
   // Lowercased name + category + description, so search is case-insensitive
   // on both SQLite and Postgres without provider-specific query options.
-  searchText  String   @default("")
-  isNew       Boolean  @default(false)
-  isTrending  Boolean  @default(false)
+  searchText     String   @default("")
+  isNew          Boolean  @default(false)
+  isTrending     Boolean  @default(false)
   // Soft delete: admin "delete" flips this off so old orders keep their
   // product reference. Public queries only ever return isActive products.
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   variants      ProductVariant[]
   wishlistItems WishlistItem[]

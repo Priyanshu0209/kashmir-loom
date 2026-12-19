@@ -6,7 +6,7 @@
       <form class="search-form" (ngSubmit)="submitSearch()" role="search">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <input #searchInput class="search-input" type="search" name="q"
-               placeholder="Search shawls, kurtas, jewellery…"
+               placeholder="Search shawls, kurtas, or a maker's name…"
                aria-label="Search products"
                [ngModel]="query()" (ngModelChange)="query.set($event)">
         <button class="icon-btn close-btn" type="button" (click)="close()" aria-label="Close search">✕</button>

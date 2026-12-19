@@ -5,6 +5,7 @@
 // Author: Priyanshu Pal
 
 import { Router } from 'express';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { shippingFor } from '../config';
 import { prisma } from '../db';
@@ -16,8 +17,15 @@ import { addressSchema } from './account';
 
 // Check a coupon against a subtotal. Shared by /coupons/validate (preview)
 // and checkout (final), so both always agree.
-export async function applyCoupon(code: string, subtotal: number) {
-  const coupon = await prisma.coupon.findUnique({ where: { code: code.toUpperCase() } });
+export async function applyCoupon(
+  code: string,
+  subtotal: number,
+  // Checkout passes its transaction client here. Reading through the
+  // global client instead would queue behind the open transaction on
+  // SQLite's single connection and stall until the timeout.
+  client: PrismaClient | Prisma.TransactionClient = prisma,
+) {
+  const coupon = await client.coupon.findUnique({ where: { code: code.toUpperCase() } });
   if (!coupon || !coupon.active) throw new ApiError(400, 'This coupon code is not valid');
   if (coupon.expiresAt && coupon.expiresAt < new Date()) {
     throw new ApiError(400, 'This coupon has expired');
@@ -125,7 +133,7 @@ orderRouter.post(
       let couponCode: string | null = null;
       if (body.couponCode) {
         // Re-validated inside the transaction against the real subtotal.
-        const applied = await applyCoupon(body.couponCode, subtotal);
+        const applied = await applyCoupon(body.couponCode, subtotal, tx);
         discount = applied.discount;
         couponCode = applied.coupon.code;
       }

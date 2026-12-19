@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "15-11-redesign": {
+    "kashmir-loom": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -61,10 +61,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "15-11-redesign:build:production"
+              "buildTarget": "kashmir-loom:build:production"
             },
             "development": {
-              "buildTarget": "15-11-redesign:build:development"
+              "buildTarget": "kashmir-loom:build:development"
             }
           },
           "defaultConfiguration": "development"

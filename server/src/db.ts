@@ -4,7 +4,10 @@
 
 import { PrismaClient } from '@prisma/client';
 
-const databaseUrl = process.env.DATABASE_URL || '';
+// Neon connected through Vercel may arrive as POSTGRES_PRISMA_URL or
+// POSTGRES_URL instead of DATABASE_URL — accept any of them.
+const databaseUrl =
+  process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || '';
 // SQLite allows one writer at a time. A single connection makes Prisma
 // queue writes neatly instead of several connections fighting over the
 // file lock and timing out under load. Postgres keeps its normal pool.
@@ -20,7 +23,7 @@ export const prisma = new PrismaClient(
 // Local dev runs on SQLite. WAL mode lets shoppers keep browsing while
 // an order is being written, instead of every read queueing behind the
 // write. Postgres in production does not need this.
-if ((process.env.DATABASE_URL || '').startsWith('file:')) {
+if (databaseUrl.startsWith('file:')) {
   prisma
     .$executeRawUnsafe('PRAGMA journal_mode=WAL;')
     .then(() => prisma.$executeRawUnsafe('PRAGMA busy_timeout=5000;'))

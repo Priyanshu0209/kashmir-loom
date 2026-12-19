@@ -2,7 +2,7 @@
   <div class="container lookbook-inner" appReveal>
     <div class="lookbook-media">
       @if (!failed().has('main')) {
-        <img class="lookbook-main" [src]="mainImage" alt="Couple wearing 15-11 festive ethnic outfits" loading="lazy" (error)="onImgError('main')">
+        <img class="lookbook-main" [src]="mainImage" alt="Couple wearing Kashmir Loom festive ethnic outfits" loading="lazy" (error)="onImgError('main')">
       }
       @if (!failed().has('side')) {
         <img class="lookbook-side" [src]="sideImage" alt="Woman in a golden silk saree with traditional jewellery" loading="lazy" (error)="onImgError('side')">
@@ -10,11 +10,11 @@
     </div>
 
     <div class="lookbook-copy">
-      <span class="eyebrow">The Lookbook</span>
-      <h2>The Wedding Edit — dressed by hand, worn with pride.</h2>
-      <p class="lead">Sherwanis, silk kurtas, kundan sets and pashminas that took weeks on a loom — put together for the season of celebrations. Shot as a story, not a catalogue.</p>
+      <span class="eyebrow">Shaadi season</span>
+      <h2>Dressed by hand for the big day.</h2>
+      <p class="lead">Silk kurtas, Nehru jackets, kundan sets and pashminas — pieces that took days of handwork, ready for the days you will remember.</p>
       <div class="lookbook-ctas">
-        <a class="btn btn--primary" [routerLink]="['/category', 'ethnic']">Shop the Edit</a>
+        <a class="btn btn--primary" [routerLink]="['/category', 'ethnic']">Shop Ethnic</a>
         <a class="btn btn--outline" [routerLink]="['/category', 'jewellery']">See the Jewellery</a>
       </div>
     </div>

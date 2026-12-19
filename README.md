@@ -1,21 +1,26 @@
-# Kashmir Loom — a better 15-11 storefront, with a real backend
+# Kashmir Loom — woven in Kashmir, worn everywhere
 
-I was given [15-11.com](https://15-11.com/) to study and asked to build
-something better in my own way, not a copy of it. The first version was
-only a frontend. This version is a full store: an Angular shop in front
-and a Node.js API with a proper database behind it, so accounts, carts
-and orders actually work end to end.
+My own store, built around one idea I could not shake: a handcrafted
+piece should never be sold anonymously. Every product here carries a
+**Craft Passport** — the maker's name, the technique, the place, and
+how many days of handwork went into it. A pashmina is not just
+"handcrafted"; it is eighteen days on Ghulam Nabi Dar's loom in
+Srinagar, and the product page says so.
+
+Under the hood it is a full store, not a brochure: an Angular shop in
+front and a Node.js API with a proper database behind it, so accounts,
+carts and orders actually work end to end.
 
 **Author:** Priyanshu Pal
 
 **Live demo:** https://kashmir-loom.vercel.app/
 **Source code:** https://github.com/Priyanshu0209/kashmir-loom
 
-One honest note about the live demo: the frontend is hosted on Vercel,
-but the backend is not hosted yet, so on the live link you can browse
-the whole catalogue (the shop falls back to its built-in product list
-when the API is unreachable) while login and checkout need the backend
-running. Run both locally, as below, and everything works.
+The live site runs the whole stack from one Vercel project: the Angular
+shop, the Express API as a serverless function under `/api/v1` on the
+same domain, and a Neon Postgres database connected through Vercel.
+If the API is ever unreachable, browsing falls back to the built-in
+catalogue instead of breaking.
 
 ## How to run it
 
@@ -35,17 +40,20 @@ npm start
 ```
 
 Local development uses SQLite, so there is no database server to set up.
-For production the same models run on Postgres — `server/README.md`
-explains the switch, the environment variables, and how to deploy the
-API (Render/Railway) with a hosted Postgres (Neon/Supabase).
+In production the same models run on Postgres: connect a Neon database
+to the Vercel project and redeploy — the build script
+(`scripts/vercel-build.sh`) generates the Postgres Prisma client,
+pushes the schema and seeds the catalogue automatically. Set a long
+random `JWT_SECRET` in the Vercel environment too. Details in
+`server/README.md`.
 
 Seeded accounts for trying it out (development only — change them
 before deploying anywhere real):
 
 | Account | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@15-11.local` | `Admin@123` |
-| Demo customer | `demo@15-11.local` | `Demo@123` |
+| Admin | `admin@kashmirloom.local` | `Admin@123` |
+| Demo customer | `demo@kashmirloom.local` | `Demo@123` |
 
 Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
 
@@ -54,13 +62,19 @@ Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
 - **Browse** — home, shop with filters (category, search, price, rating,
   in-stock, sorting) that live in the URL, category pages, search
   results, product pages with size-wise stock, a pincode delivery
-  estimate, reviews, related products and recently viewed.
+  estimate, reviews, related products and recently viewed. Search
+  understands maker names and techniques too — try "Ghulam" or
+  "chikankari".
+- **Craft Passport** — every product, in the API and on the page,
+  carries its maker, technique, origin and making time. It is in the
+  database schema, the seed data and the search index, not painted on
+  the frontend.
 - **Buy** — guest cart that merges into your account when you log in,
   wishlist, address book, coupon codes, cash-on-delivery checkout.
   Prices and stock are always re-checked on the server, so a tampered
   request cannot change what an order costs.
-- **Track** — order list and an order page with the
-  placed → confirmed → shipped → delivered timeline, and cancellation
+- **Loom to Door** — order list and an order page that follows the
+  parcel placed → confirmed → shipped → delivered, with cancellation
   while the order is still early.
 - **Admin API** — dashboard stats, product create/edit/remove, stock
   updates and order status changes, behind an admin role.

@@ -85,6 +85,25 @@
 
         <p class="desc">{{ p.description }}</p>
 
+        @if (p.craftPassport; as passport) {
+          <section class="passport" aria-label="Craft Passport">
+            <div class="passport-head">
+              <svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--ink)"/><path d="M11 9v22M17 9v22M23 9v22M29 9v22" stroke="#e8dcc4" stroke-width="2" stroke-linecap="round"/><path d="M8 20h24" stroke="var(--saffron)" stroke-width="2.4" stroke-linecap="round"/><path d="M20 14l5 6-5 6-5-6z" fill="var(--accent)"/></svg>
+              <div>
+                <h2>Craft Passport</h2>
+                <p>Who made this, and how long it took.</p>
+              </div>
+              <span class="passport-stamp" aria-hidden="true">{{ passport.origin }}</span>
+            </div>
+            <dl class="passport-grid">
+              <div><dt>Made by</dt><dd>{{ passport.maker }}</dd></div>
+              <div><dt>Technique</dt><dd>{{ passport.craft }}</dd></div>
+              <div><dt>From</dt><dd>{{ passport.origin }}</dd></div>
+              <div><dt>Time taken</dt><dd>{{ passport.makingDays }} {{ passport.makingDays === 1 ? 'day' : 'days' }} of handwork</dd></div>
+            </dl>
+          </section>
+        }
+
         <div class="opt-block">
           <h2 class="opt-title">Select size</h2>
           <div class="size-row" role="radiogroup" aria-label="Size">
@@ -155,7 +174,7 @@
           <li>Free shipping on orders above ₹999</li>
           <li>Easy 7-day exchange</li>
           <li>Cash on Delivery available</li>
-          <li>Certified authentic product</li>
+          <li>Craft Passport with the maker's name</li>
         </ul>
       </div>
     </div>

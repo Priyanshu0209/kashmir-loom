@@ -34,16 +34,16 @@ export class Home implements OnInit {
   occasions = [
     { title: 'The Wedding Edit', text: 'Ethnic sets, Nehru jackets & kundan', slug: 'ethnic' },
     { title: 'Festive Gifting', text: 'Pashminas and pieces with a story', slug: 'shawls' },
-    { title: 'Work, Done Better', text: 'Oxford shirts, blazers & watches', slug: 'formal' },
+    { title: 'Workdays, Sorted', text: 'Oxford shirts, blazers & watches', slug: 'formal' },
     { title: 'Winter in the Valley', text: 'Merino, quilts & woollen layers', slug: 'winter' },
   ];
 
   // how a handcrafted piece reaches the shelf
   craftSteps = [
-    { step: '01', title: 'Sourced in the valley', text: 'Pashmina, wool and silk are bought directly from artisan families across Kashmir.' },
-    { step: '02', title: 'Made by hand', text: 'Weaving, embroidery and stone-setting happen on wooden looms and workbenches, not assembly lines.' },
-    { step: '03', title: 'Checked & certified', text: 'Every craft product is inspected and certified authentic before it is listed.' },
-    { step: '04', title: 'Delivered to you', text: 'Packed with care, shipped across India, Cash on Delivery available.' },
+    { step: '01', title: 'Yarn from the valley', text: 'Pashmina, wool and silk are bought from families we know by name, not from a middleman\'s godown.' },
+    { step: '02', title: 'Made slowly', text: 'A shawl can sit on a wooden loom for eighteen days. We would rather wait than rush the weaver.' },
+    { step: '03', title: 'Passport stamped', text: 'Before listing, each piece gets its Craft Passport — maker, technique, place, days of work.' },
+    { step: '04', title: 'Loom to Door', text: 'Packed in Srinagar, delivered across India, Cash on Delivery if you prefer paying at the door.' },
   ];
 
   // a Kashmiri weaver at his loom — the craft section's photo

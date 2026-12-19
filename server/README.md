@@ -1,6 +1,8 @@
-# 15-11 Storefront — Backend API
+# Kashmir Loom — Backend API
 
-Backend for the 15-11 storefront rebuild: catalogue, accounts, cart,
+Backend for Kashmir Loom, my handcrafted-goods store where every
+product carries a Craft Passport (maker, technique, origin, making
+time). It serves: catalogue, accounts, cart,
 wishlist, coupons, cash-on-delivery checkout, reviews and an admin API.
 
 **Author:** Priyanshu Pal
@@ -21,12 +23,14 @@ npm run dev        # http://localhost:4000  (Swagger UI at /api-docs)
 ```
 
 The seed loads the same 14 categories and 28 products the frontend shows,
+each with its Craft Passport filled in (sample maker data for the demo
+catalogue),
 plus two development accounts and two coupons:
 
 | Account | Email | Password | Role |
 | --- | --- | --- | --- |
-| Admin | `admin@15-11.local` | `Admin@123` | admin |
-| Demo customer | `demo@15-11.local` | `Demo@123` | user |
+| Admin | `admin@kashmirloom.local` | `Admin@123` | admin |
+| Demo customer | `demo@kashmirloom.local` | `Demo@123` | user |
 
 Coupons: `WELCOME10` (10% off, min ₹999) and `FESTIVE15` (15% off, min ₹2499).
 
@@ -151,25 +155,27 @@ Design choices worth knowing:
 The only difference between the two schema files is the datasource
 provider — models, relations and indexes are identical.
 
-## Deployment notes (Render / Railway + Neon/Supabase)
+## Deployment: Vercel + Neon (how the live site runs)
 
-- **Build command:** `npm install && npm run db:generate:prod && npm run build`
-- **Start command:** `npx prisma db push --schema prisma/schema.postgres.prisma && npm start`
-  (run the seed once manually, or add `npm run db:seed` the first time —
-  it is idempotent).
-- **Environment variables:**
+The shop and this API deploy as one Vercel project. `api/[...path].js`
+at the repo root serves this Express app under `/api/v1` on the shop's
+own domain, and `scripts/vercel-build.sh` does the rest at build time:
+install, generate the Postgres Prisma client, push the schema, seed
+the catalogue (idempotent upserts), compile the API, build Angular.
 
-  | Variable | Value |
-  | --- | --- |
-  | `DATABASE_URL` | Postgres connection string from Neon/Supabase |
-  | `JWT_SECRET` | Long random string (never reuse the dev default) |
-  | `NODE_ENV` | `production` |
-  | `CORS_ORIGIN` | Your frontend origin, e.g. `https://your-store.example` (not `*`) |
-  | `PORT` | Provided by the platform; the server reads it automatically |
+To go live from scratch:
 
-- Change the seeded admin password immediately after first deploy.
-- Free tiers sleep when idle — the first request after a nap can take
-  ~30 seconds. That is the platform, not the API.
+1. Connect a Neon Postgres database to the Vercel project (Marketplace
+   integration) — it sets `DATABASE_URL` and friends for you.
+2. Add `JWT_SECRET` (a long random string) to the Vercel environment.
+   Without it the API still runs, but logins will not survive cold
+   starts; it logs a clear warning instead of using a known secret.
+3. Redeploy. The build pushes the schema and seeds automatically.
+4. Change the seeded admin password right after the first deploy.
+
+The same server also runs anywhere Node runs (`npm run build &&
+npm start` with `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`
+and `CORS_ORIGIN` set) if you ever want it off serverless.
 
 ## Load test
 
@@ -181,8 +187,9 @@ node scripts/load-test.mjs http://localhost:4000/api/v1 200 30
 node scripts/e2e-flow.mjs   # full register -> checkout -> admin flow
 ```
 
-Last local run (19 Dec 2026, SQLite, same machine): 6,535 requests in
-30s, 0 errors, p50 26ms, p95 713ms, 306 completed checkouts. Getting
+Latest local run (19 Dec 2026, SQLite, same machine, after the
+Craft Passport fields landed): 3,802 requests in 20s at 200 virtual
+users, 0 errors, p50 97ms, p95 764ms. Getting
 there took a few fixes worth knowing about: a catalogue cache (15s,
 cleared on writes), SQLite WAL mode with a single queued connection,
 scrypt instead of pure-JS bcrypt, and rate limits that do not punish

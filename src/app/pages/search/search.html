@@ -1,11 +1,11 @@
 <section class="page-head">
   <div class="container">
     <p class="crumbs"><a routerLink="/">Home</a> / <span>Search</span></p>
-    <h1>@if (query().trim()) { Results for “{{ query().trim() }}” } @else { Search 15-11 }</h1>
+    <h1>@if (query().trim()) { Results for “{{ query().trim() }}” } @else { Search Kashmir Loom }</h1>
     <form class="search-form" (ngSubmit)="submit()" role="search">
       <label class="sr-only" for="search-page-input">Search products</label>
       <input class="input" id="search-page-input" type="search" name="q"
-             placeholder="Search shawls, kurtas, jewellery…"
+             placeholder="Search shawls, kurtas, or a maker's name…"
              [ngModel]="inputText()" (ngModelChange)="inputText.set($event)">
       <button type="submit" class="btn btn--primary">Search</button>
     </form>

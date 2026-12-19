@@ -40,7 +40,7 @@ r = await call('GET', '/orders/' + order.id, null, other);
 check('other user cannot see order', r.status === 404, 'got ' + r.status);
 r = await call('GET', '/admin/stats', null, token);
 check('normal user blocked from admin', r.status === 403, 'got ' + r.status);
-r = await call('POST', '/auth/login', { email: 'admin@15-11.local', password: 'Admin@123' });
+r = await call('POST', '/auth/login', { email: 'admin@kashmirloom.local', password: 'Admin@123' });
 check('admin login', !!r.data.token);
 const admin = r.data.token;
 r = await call('GET', '/admin/stats', null, admin);

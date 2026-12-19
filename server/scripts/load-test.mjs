@@ -25,7 +25,7 @@ async function hit(kind, path, options = {}) {
 async function restock() {
   const login = await fetch(BASE + '/auth/login', { method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@15-11.local', password: 'Admin@123' }) });
+    body: JSON.stringify({ email: 'admin@kashmirloom.local', password: 'Admin@123' }) });
   const { token } = await login.json();
   const prod = await (await fetch(BASE + '/products/kashmiri-pashmina-shawl')).json();
   await fetch(`${BASE}/admin/products/${prod.id}/stock`, { method: 'PATCH',

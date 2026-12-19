@@ -33,6 +33,13 @@ export function serializeProduct(product: ProductWithRelations) {
     highlights: product.highlights ? product.highlights.split('|') : [],
     sizes: product.variants.map((v) => v.size),
     variants: product.variants.map((v) => ({ id: v.id, size: v.size, stock: v.stock })),
+    // Craft Passport — the maker's name goes out with every product.
+    craftPassport: {
+      maker: product.makerName,
+      craft: product.craftTechnique,
+      origin: product.originPlace,
+      makingDays: product.makingDays,
+    },
     image: product.image,
     palette: [product.paletteFrom, product.paletteTo],
     stock,
@@ -85,8 +92,14 @@ export function serializeOrder(order: Order & { items: OrderItem[] }) {
 }
 
 // Lowercased haystack for case-insensitive search on both databases.
-export function buildSearchText(name: string, categoryName: string, description: string): string {
-  return `${name} ${categoryName} ${description}`.toLowerCase();
+export function buildSearchText(
+  name: string,
+  categoryName: string,
+  description: string,
+  passport?: { maker?: string; craft?: string; origin?: string },
+): string {
+  const extra = passport ? `${passport.maker ?? ''} ${passport.craft ?? ''} ${passport.origin ?? ''}` : '';
+  return `${name} ${categoryName} ${description} ${extra}`.toLowerCase();
 }
 
 // "Handwoven Pashmina Shawl!" -> "handwoven-pashmina-shawl"

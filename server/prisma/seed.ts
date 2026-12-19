@@ -53,8 +53,12 @@ async function main(): Promise<void> {
       paletteFrom: product.palette[0],
       paletteTo: product.palette[1],
       description: product.description,
+      makerName: product.maker,
+      craftTechnique: product.craft,
+      originPlace: product.origin,
+      makingDays: product.makingDays,
       highlights: product.highlights.join('|'),
-      searchText: `${product.name} ${category?.name || ''} ${product.description}`.toLowerCase(),
+      searchText: `${product.name} ${category?.name || ''} ${product.description} ${product.maker} ${product.craft} ${product.origin}`.toLowerCase(),
       isNew: product.isNew,
       isTrending: product.isTrending,
       isActive: true,
@@ -76,8 +80,8 @@ async function main(): Promise<void> {
 
   // Dev-only accounts. Change the admin password before any real deployment.
   const users = [
-    { name: 'Store Admin', email: 'admin@15-11.local', password: 'Admin@123', role: 'admin' },
-    { name: 'Demo Customer', email: 'demo@15-11.local', password: 'Demo@123', role: 'user' },
+    { name: 'Store Admin', email: 'admin@kashmirloom.local', password: 'Admin@123', role: 'admin' },
+    { name: 'Demo Customer', email: 'demo@kashmirloom.local', password: 'Demo@123', role: 'user' },
   ];
   for (const user of users) {
     await prisma.user.upsert({

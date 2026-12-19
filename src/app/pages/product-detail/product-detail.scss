@@ -87,3 +87,29 @@
 @media (min-width: 1024px) { .detail-grid-products { grid-template-columns: repeat(4, 1fr); } }
 .not-found { padding-block: 80px; text-align: center; }
 .not-found .lead { margin-inline: auto; max-width: 44ch; }
+
+/* Craft Passport — styled like a stamped travel document, dashed edge and all */
+.passport {
+  margin-top: 22px; padding: 18px;
+  background: var(--sand);
+  border: 1.5px dashed var(--gold);
+  border-radius: var(--radius);
+}
+.passport-head { display: flex; align-items: center; gap: 12px; }
+.passport-head h2 { font-size: 1.15rem; margin: 0; }
+.passport-head p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.passport-stamp {
+  margin-left: auto; transform: rotate(-6deg);
+  border: 2px solid var(--accent); color: var(--accent);
+  border-radius: 6px; padding: 2px 10px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.passport-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin: 16px 0 0;
+}
+.passport-grid dt {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+.passport-grid dd { margin: 2px 0 0; font-weight: 600; }
+@media (max-width: 420px) { .passport-grid { grid-template-columns: 1fr; } }

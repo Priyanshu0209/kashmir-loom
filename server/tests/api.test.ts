@@ -63,6 +63,11 @@ describe('health and catalogue', () => {
 
     const bySearch = await api.get('/api/v1/products?search=PASHMINA');
     expect(bySearch.body.items.map((p: any) => p.slug)).toContain('kashmiri-pashmina-shawl');
+    // search understands the Craft Passport too — maker and technique
+    const byMaker = await api.get('/api/v1/products?search=Ghulam%20Nabi');
+    expect(byMaker.body.items.map((p: any) => p.slug)).toContain('kashmiri-pashmina-shawl');
+    const byCraft = await api.get('/api/v1/products?search=chikankari');
+    expect(byCraft.body.items.map((p: any) => p.slug)).toContain('chikankari-cotton-kurta');
 
     const byPrice = await api.get('/api/v1/products?minPrice=4000');
     expect(byPrice.body.items.every((p: any) => p.price >= 4000)).toBe(true);
@@ -83,6 +88,10 @@ describe('health and catalogue', () => {
     expect(ok.status).toBe(200);
     expect(ok.body.sizes).toContain('M');
     expect(ok.body.highlights.length).toBeGreaterThan(0);
+    // every product travels with its Craft Passport
+    expect(ok.body.craftPassport.maker).toBe('Shabana Bano');
+    expect(ok.body.craftPassport.origin).toBe('Lucknow');
+    expect(ok.body.craftPassport.makingDays).toBeGreaterThan(0);
 
     const missing = await api.get('/api/v1/products/no-such-product');
     expect(missing.status).toBe(404);
@@ -129,12 +138,12 @@ describe('auth', () => {
   it('logs in the seeded demo and admin users', async () => {
     const demo = await api
       .post('/api/v1/auth/login')
-      .send({ email: 'demo@15-11.local', password: 'Demo@123' });
+      .send({ email: 'demo@kashmirloom.local', password: 'Demo@123' });
     expect(demo.status).toBe(200);
 
     const admin = await api
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@15-11.local', password: 'Admin@123' });
+      .send({ email: 'admin@kashmirloom.local', password: 'Admin@123' });
     expect(admin.status).toBe(200);
     expect(admin.body.user.role).toBe('admin');
     adminToken = admin.body.token;

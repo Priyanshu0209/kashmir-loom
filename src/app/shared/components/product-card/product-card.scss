@@ -100,3 +100,9 @@
 .badge--out { left: 12px; top: auto; bottom: 12px; background: var(--ink); color: var(--ivory); }
 .card-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .card-add-btn:disabled:hover { background: transparent; color: var(--accent); }
+
+/* the maker's name sits right under the product name, on purpose */
+.card-maker {
+  margin: 0; font-size: 0.78rem; color: var(--gold); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

@@ -25,7 +25,7 @@ miscRouter.post(
       return;
     }
     await prisma.newsletterSubscriber.create({ data: { email } });
-    res.status(201).json({ message: 'Subscribed! Welcome to the 15-11 newsletter.' });
+    res.status(201).json({ message: 'You are on the Friday letter list. See you with fresh pieces off the loom.' });
   }),
 );
 

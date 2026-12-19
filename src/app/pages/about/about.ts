@@ -15,14 +15,14 @@ export class About {
   bannerFailed = signal(false);
 
   values = [
-    { title: 'Handcrafted, honestly', text: 'Our shawls, jewellery and ethnic pieces are made by hand in Kashmir. No factory copies, and every craft product is certified authentic before it is listed.' },
-    { title: 'Fair to the maker', text: 'We buy directly from artisan families, so more of what you pay reaches the person who actually made the product.' },
-    { title: 'Done better, not faster', text: 'Fast fashion is easy to copy. We would rather take one extra week and ship something that lasts years — that is what "Everything. Done Better." means to us.' },
+    { title: 'The maker has a name', text: 'Every product carries a Craft Passport — who made it, the technique they used, where they work and how many days it took. Anonymous "handcrafted" labels are not enough for us.' },
+    { title: 'Slow is the point', text: 'A pashmina takes eighteen days on a wooden loom. We plan around the weaver\'s pace instead of asking him to hurry, and we say the days out loud on the product page.' },
+    { title: 'Honest prices, plain words', text: 'No inflated MRP games beyond a fair discount, no fake countdown timers. If a piece is machine-assisted, the passport says so.' },
   ];
 
   timeline = [
-    { year: 'The beginning', text: '15-11 started with a simple idea — bring genuine Kashmiri craft and honest everyday clothing to shoppers across India, without the middlemen.' },
-    { year: 'Growing the family', text: 'We partnered with more artisan families across the valley and expanded into menswear, womenswear, kids, footwear and watches.' },
-    { year: 'Today', text: 'Fourteen categories, new arrivals every Friday, and member pricing for our regulars — with the same promise we started with.' },
+    { year: 'One shawl', text: 'It began with a single pashmina and a question nobody could answer: who wove this? Kashmir Loom is our attempt to make sure that question always has an answer.' },
+    { year: 'The passport', text: 'We started recording the maker, technique, place and making time for every piece, and putting it on the product page where a discount badge usually shouts.' },
+    { year: 'Today', text: 'Twenty-eight pieces across fourteen categories, from Srinagar looms to Lucknow embroidery — each one traceable to a pair of hands.' },
   ];
 }

@@ -70,7 +70,7 @@ const authLimiter = rateLimit({
 const api = express.Router();
 
 api.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: '15-11-server', time: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'kashmir-loom-server', time: new Date().toISOString() });
 });
 api.get('/openapi.json', (req, res) => {
   res.json(openApiSpec);
