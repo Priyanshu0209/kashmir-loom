@@ -113,3 +113,8 @@
 }
 .passport-grid dd { margin: 2px 0 0; font-weight: 600; }
 @media (max-width: 420px) { .passport-grid { grid-template-columns: 1fr; } }
+
+.passport-note {
+  margin: 12px 0 0; font-family: var(--font-hand);
+  font-size: 1.2rem; color: var(--accent); transform: rotate(-1deg);
+}
