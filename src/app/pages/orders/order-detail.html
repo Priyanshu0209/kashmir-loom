@@ -5,7 +5,7 @@
     @if (order(); as o) {
       <p class="lead">
         @if (o.createdAt) { Placed on {{ o.createdAt | date: 'd MMMM yyyy' }} · }
-        {{ o.paymentMethod === 'COD' ? 'Cash on Delivery' : o.paymentMethod }}
+        {{ paymentLabel() }}
       </p>
     }
   </div>
@@ -96,8 +96,14 @@
               <dt>Shipping</dt>
               <dd>@if (o.shipping === 0) { <span class="free">Free</span> } @else { {{ money(o.shipping) }} }</dd>
             </div>
-            <div class="row row--total"><dt>{{ o.paymentMethod === 'COD' ? 'To pay on delivery' : 'Total' }}</dt><dd>{{ money(o.total) }}</dd></div>
+            <div class="row row--total"><dt>{{ o.paymentMethod === 'COD' ? 'Delivery par dene hain' : (o.paymentStatus === 'paid' ? 'Paid' : 'Payment baki hai') }}</dt><dd>{{ money(o.total) }}</dd></div>
           </dl>
+          @if (needsPayment()) {
+            <button type="button" class="btn btn--primary btn--block" [disabled]="paying()" (click)="payNow()">
+              {{ paying() ? 'Payment khul raha hai…' : 'Abhi payment karo · ' + money(o.total) }}
+            </button>
+            <p class="help-note">Payment adhura reh gaya tha. Yahan se dobara kar sakte ho — order aur saaman waisa ka waisa hai.</p>
+          }
         </section>
 
         @if (o.address; as address) {

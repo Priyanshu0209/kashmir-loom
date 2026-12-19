@@ -49,6 +49,13 @@ export interface Order {
   total: number;
   couponCode?: string;
   paymentMethod: string;
+  /** pending | paid | failed | cancelled */
+  paymentStatus?: string;
+  /** Online order ke liye server ki di hui payment session, sirf checkout par */
+  payment?: {
+    provider: string; keyId: string; razorpayOrderId: string;
+    amount: number; currency: string; method: string;
+  };
   address?: Address;
   createdAt?: string;
 }

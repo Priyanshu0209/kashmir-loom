@@ -6,6 +6,9 @@ import { Order, OrderStatus } from '../../core/models/shop.model';
 import { errorMessage } from '../../core/services/api.service';
 import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthService } from '../../core/services/auth.service';
+import { PaymentService } from '../../core/services/payment.service';
+import { firstValueFrom } from 'rxjs';
 
 interface TimelineStep {
   status: OrderStatus;
@@ -29,6 +32,8 @@ const STEPS: TimelineStep[] = [
 export class OrderDetail implements OnInit {
   private orderService = inject(OrderService);
   private toast = inject(ToastService);
+  private auth = inject(AuthService);
+  private payments = inject(PaymentService);
   private route = inject(ActivatedRoute);
 
   orderId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -37,6 +42,7 @@ export class OrderDetail implements OnInit {
   error = signal('');
   cancelling = signal(false);
   confirmCancel = signal(false);
+  paying = signal(false);
 
   steps = STEPS;
   /** How far along the timeline this order is (0-3), -1 if cancelled. */
@@ -46,8 +52,47 @@ export class OrderDetail implements OnInit {
   });
   canCancel = computed(() => {
     const order = this.order();
-    return !!order && this.orderService.canCancel(order);
+    return !!order && this.orderService.canCancel(order)
+      && !(order.paymentStatus === 'paid' && order.paymentMethod !== 'COD');
   });
+
+  /** Online order jiska payment baki hai — retry button dikhao. */
+  needsPayment = computed(() => {
+    const order = this.order();
+    return !!order && order.paymentMethod !== 'COD'
+      && order.paymentStatus !== 'paid' && order.status !== 'cancelled';
+  });
+
+  paymentLabel = computed(() => {
+    const order = this.order();
+    if (!order) return '';
+    if (order.paymentMethod === 'COD') {
+      return order.paymentStatus === 'paid' ? 'Cash on Delivery — paid' : 'Cash on Delivery — delivery par dene hain';
+    }
+    const method = { UPI: 'UPI', CARD: 'Card', NETBANKING: 'NetBanking', WALLET: 'Wallet' }[order.paymentMethod] ?? order.paymentMethod;
+    return order.paymentStatus === 'paid' ? `${method} — payment ho gaya` : `${method} — payment baki hai`;
+  });
+
+  async payNow(): Promise<void> {
+    const order = this.order();
+    if (!order) return;
+    this.paying.set(true);
+    try {
+      const { payment } = await firstValueFrom(this.payments.retry(order.id));
+      const success = await this.payments.openCheckout(payment, {
+        name: this.auth.user()?.name,
+        email: this.auth.user()?.email,
+        phone: order.address?.phone,
+      });
+      await firstValueFrom(this.payments.verify(success));
+      this.toast.success('Payment ho gaya. Order confirm hai.');
+      this.load();
+    } catch (err) {
+      this.toast.info(errorMessage(err));
+    } finally {
+      this.paying.set(false);
+    }
+  }
 
   ngOnInit(): void {
     this.load();

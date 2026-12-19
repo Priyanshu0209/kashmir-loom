@@ -132,6 +132,20 @@ export interface ProductQuery {
 }
 
 /** One page of products. `fromApi` is false when the fallback list was used. */
+export interface MakerProfile {
+  name: string;
+  slug: string;
+  craft: string;
+  origin: string;
+  yearsExperience: number;
+  bio: string;
+  note: string;
+  pieces: number;
+  slowestDays: number;
+  fromPrice: number | null;
+  onLoom: { productName: string; productSlug: string; makingDays: number } | null;
+}
+
 export interface ProductPage {
   items: Product[];
   total: number;
@@ -229,6 +243,39 @@ export class ProductService {
         })),
         catchError(() => of(this.filterLocal(query, page, limit))),
       );
+  }
+
+  /** Karigar ki dukaan — makers API se, fallback local catalogue se. */
+  getMakers(limit = 6): Observable<{ items: MakerProfile[]; fromApi: boolean }> {
+    return this.api
+      .get<{ items: Record<string, unknown>[] }>('/makers', { limit: 48 }, 4500)
+      .pipe(
+        map(res => ({
+          items: (res.items ?? []).map(raw => this.normaliseMaker(raw))
+            .sort((a, b) => b.slowestDays - a.slowestDays).slice(0, limit),
+          fromApi: true,
+        })),
+        catchError(() => of({ items: [], fromApi: false })),
+      );
+  }
+
+  private normaliseMaker(raw: Record<string, unknown>): MakerProfile {
+    const onLoom = raw['currentlyOnLoom'] as Record<string, unknown> | null;
+    return {
+      name: String(raw['name'] ?? ''),
+      slug: String(raw['slug'] ?? ''),
+      craft: String(raw['craft'] ?? ''),
+      origin: String(raw['place'] ?? ''),
+      yearsExperience: Number(raw['yearsExperience'] ?? 0),
+      bio: String(raw['bio'] ?? ''),
+      note: String(raw['note'] ?? ''),
+      pieces: Number(raw['productCount'] ?? 0),
+      slowestDays: Number(raw['slowestDays'] ?? 0),
+      fromPrice: raw['fromPrice'] != null ? Number(raw['fromPrice']) : null,
+      onLoom: onLoom
+        ? { productName: String(onLoom['productName'] ?? ''), productSlug: String(onLoom['productSlug'] ?? ''), makingDays: Number(onLoom['makingDays'] ?? 0) }
+        : null,
+    };
   }
 
   getCategoriesAsync(): Observable<{ items: Category[]; fromApi: boolean }> {

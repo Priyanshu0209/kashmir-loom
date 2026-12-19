@@ -3,11 +3,12 @@ import { map, Observable } from 'rxjs';
 import { Address, Order, OrderItem, OrderStatus } from '../models/shop.model';
 import { ApiService } from './api.service';
 import { ProductService } from './product.service';
+import { PaymentMethod } from './payment.service';
 
 export interface PlaceOrderRequest {
   address: Address;
   couponCode?: string;
-  paymentMethod: 'COD';
+  paymentMethod: PaymentMethod;
 }
 
 /**
@@ -74,6 +75,8 @@ export class OrderService {
       total: Number(raw['total'] ?? raw['totalAmount'] ?? raw['grandTotal'] ?? subtotal + shipping - discount),
       couponCode: raw['couponCode'] ? String(raw['couponCode']) : undefined,
       paymentMethod: String(raw['paymentMethod'] ?? 'COD'),
+      paymentStatus: raw['paymentStatus'] ? String(raw['paymentStatus']) : undefined,
+      payment: (raw['payment'] as Order['payment']) ?? undefined,
       address: this.normaliseAddress(raw['address'] ?? raw['shippingAddress']),
       createdAt: raw['createdAt'] ? String(raw['createdAt']) : undefined,
     };

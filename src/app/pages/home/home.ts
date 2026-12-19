@@ -97,11 +97,24 @@ export class Home implements OnInit {
       this.bestsellers.set(res.items);
       this.bestsellersLoading.set(false);
     });
-    // poora catalogue ek baar — makers, loom strip, safar aur
+    // karigar asli makers API se; na mile to local wala hi rahega
+    this.productService.getMakers(6).subscribe(res => {
+      if (!res.fromApi || res.items.length === 0) return;
+      this.makers.set(res.items.map(m => ({
+        name: m.name,
+        craft: m.craft,
+        origin: m.origin,
+        pieces: m.pieces,
+        slowestDays: m.slowestDays,
+        fromPrice: m.fromPrice != null ? formatINR(m.fromPrice) : '',
+        initials: m.name.split(' ').filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join(''),
+        note: m.note || MAKER_NOTES[m.name] || `${m.origin} se, haath ka kaam`,
+      })));
+    });
+    // poora catalogue ek baar — loom strip, safar aur
     // new arrivals sab isi se bante hain
     this.productService.listProducts({ page: 1, limit: 50 }).subscribe(res => {
       if (!res.fromApi || res.items.length === 0) return;
-      this.makers.set(this.buildMakers(res.items));
       this.onLoom.set(this.buildOnLoom(res.items));
       this.safar.set(this.buildSafar(res.items));
       const fresh = res.items.filter(p => p.isNew).slice(0, 8);

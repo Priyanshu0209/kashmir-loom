@@ -9,11 +9,14 @@ import { ApiError, errorMessage } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
+import { PaymentMethod, PaymentService } from '../../core/services/payment.service';
+import { firstValueFrom } from 'rxjs';
 import { ToastService } from '../../core/services/toast.service';
 import { AddressForm } from '../../shared/components/address-form/address-form';
 
 /**
- * Checkout: delivery address + Cash on Delivery + order summary.
+ * Checkout: delivery address + payment (UPI/card/netbanking/wallet
+ * Razorpay se, ya Cash on Delivery) + order summary.
  * The order is placed against the server cart, so before submitting
  * we make sure the bag is synced; if the store service cannot be
  * reached we say so plainly and keep everything the shopper typed.
@@ -29,6 +32,7 @@ export class Checkout implements OnInit {
   auth = inject(AuthService);
   private addresses = inject(AddressService);
   private orders = inject(OrderService);
+  private payments = inject(PaymentService);
   private toast = inject(ToastService);
   private router = inject(Router);
 
@@ -36,6 +40,18 @@ export class Checkout implements OnInit {
   savedAddresses = signal<Address[]>([]);
   selectedAddressId = signal<string>('new');
   saveAddress = signal(true);
+
+  // payment options asli dukaan jaise; online Razorpay se chalega,
+  // keys setup na hon to server mana kar dega aur hum sach bata denge
+  paymentOptions: { value: PaymentMethod; title: string; hint: string }[] = [
+    { value: 'UPI', title: 'UPI', hint: 'GPay, PhonePe, Paytm — kisi bhi UPI app se turant payment' },
+    { value: 'CARD', title: 'Debit / Credit Card', hint: 'Visa, Mastercard, RuPay — Razorpay ki surakshit window me' },
+    { value: 'NETBANKING', title: 'NetBanking', hint: 'Apne bank se seedha payment' },
+    { value: 'WALLET', title: 'Wallet', hint: 'Paytm, Mobikwik aur dusre wallets' },
+    { value: 'COD', title: 'Cash on Delivery', hint: 'Paise tab do jab order ghar aa jaye. Cash ya UPI, dono chalega.' },
+  ];
+  paymentMethod = signal<PaymentMethod>('COD');
+  onlineEnabled = signal<boolean | null>(null);
 
   couponCode = signal('');
   applyingCoupon = signal(false);
@@ -51,6 +67,11 @@ export class Checkout implements OnInit {
         return;
       }
     }
+    // online payment chalu hai ya abhi setup ho raha hai — server batayega
+    this.payments.config().subscribe({
+      next: cfg => this.onlineEnabled.set(cfg.onlineEnabled),
+      error: () => this.onlineEnabled.set(false),
+    });
     // offer saved addresses as one-tap choices, newest form stays editable
     this.addresses.list().subscribe({
       next: list => {
@@ -97,6 +118,10 @@ export class Checkout implements OnInit {
       void this.router.navigate(['/cart']);
       return;
     }
+    if (this.paymentMethod() !== 'COD' && this.onlineEnabled() === false) {
+      this.error.set('Online payment abhi setup ho raha hai, isliye abhi usse order nahi hoga. Cash on Delivery chuno — paise ghar par dena, koi advance nahi.');
+      return;
+    }
     this.placing.set(true);
     this.error.set('');
 
@@ -118,7 +143,7 @@ export class Checkout implements OnInit {
     this.orders.placeOrder({
       address,
       couponCode: this.cart.coupon()?.code,
-      paymentMethod: 'COD',
+      paymentMethod: this.paymentMethod(),
     }).subscribe({
       next: order => {
         // keep the address for next time, but never block the order on it
@@ -127,6 +152,10 @@ export class Checkout implements OnInit {
         }
         this.cart.clear();
         void this.cart.loadServerCart();
+        if (order.payment) {
+          void this.payOnline(order.id, order.payment, address.phone);
+          return;
+        }
         this.placing.set(false);
         this.toast.success('Order placed. Pay in cash when it arrives.');
         void this.router.navigate(['/orders', order.id]);
@@ -140,5 +169,28 @@ export class Checkout implements OnInit {
         );
       },
     });
+  }
+
+  /** Razorpay window kholo, phir signature server se verify karwao. */
+  private async payOnline(
+    orderId: string | number,
+    session: NonNullable<import('../../core/models/shop.model').Order['payment']>,
+    phone: string,
+  ): Promise<void> {
+    try {
+      const success = await this.payments.openCheckout(session, {
+        name: this.auth.user()?.name,
+        email: this.auth.user()?.email,
+        phone,
+      });
+      await firstValueFrom(this.payments.verify(success));
+      this.toast.success('Payment ho gaya. Order confirm hai.');
+    } catch (err) {
+      // window band / fail — order save hai, wahi se retry hoga
+      this.toast.info(errorMessage(err));
+    } finally {
+      this.placing.set(false);
+      void this.router.navigate(['/orders', orderId]);
+    }
   }
 }
