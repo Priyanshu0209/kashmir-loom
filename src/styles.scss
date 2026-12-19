@@ -21,10 +21,12 @@
 
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* haath ki likhai — sirf karigar notes aur chhoti parchi par */
+  --font-hand: "Caveat", "Segoe Script", cursive;
 
   --container: 1280px;
-  --radius: 14px;
-  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-sm: 6px;
   --shadow-card: 0 2px 10px rgba(28, 25, 23, 0.06), 0 12px 32px rgba(28, 25, 23, 0.06);
   --shadow-lift: 0 6px 16px rgba(28, 25, 23, 0.10), 0 20px 44px rgba(28, 25, 23, 0.12);
   --header-h: 72px;
@@ -46,7 +48,10 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--ink);
-  background: var(--ivory);
+  /* halki si kagaz wali texture, taaki safed screen jaisa na lage */
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(154, 59, 38, 0.028) 28px),
+    var(--ivory);
   overflow-x: hidden; /* guarantee: no horizontal scroll */
 }
 
@@ -386,3 +391,121 @@ textarea.input { min-height: auto; resize: vertical; }
 }
 
 a.action-link { text-decoration: none; }
+
+/* ============================================================
+   Karigar ki Dukaan — home ke naye hisse
+   (global rakha hai taaki home component ka style budget na phoote)
+   ============================================================ */
+
+/* button ab gol-gol pill nahi, dukaan ke board jaisa seedha */
+.btn { border-radius: 8px; }
+.hand { font-family: var(--font-hand); }
+
+/* --- abhi loom par strip --- */
+.loom-strip {
+  background: var(--ink); color: var(--ivory);
+  padding-block: 34px 40px;
+  border-bottom: 3px solid var(--saffron);
+}
+.loom-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 26px; margin-bottom: 22px; }
+.loom-head h2 { color: var(--ivory); margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); display: inline-flex; align-items: center; gap: 12px; }
+.loom-head p { margin: 0; color: #cfc4ae; }
+.live-dot { width: 11px; height: 11px; border-radius: 50%; background: #e0653a; box-shadow: 0 0 0 5px rgba(224, 101, 58, 0.22); }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: loom-pulse 2.2s ease-in-out infinite; }
+  @keyframes loom-pulse { 50% { box-shadow: 0 0 0 9px rgba(224, 101, 58, 0.08); } }
+}
+.loom-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .loom-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .loom-grid { grid-template-columns: repeat(4, 1fr); } }
+.loom-card {
+  display: grid; gap: 5px; padding: 16px 18px;
+  background: rgba(248, 243, 233, 0.06);
+  border: 1px dashed rgba(232, 220, 196, 0.4); border-radius: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.loom-card:hover { background: rgba(248, 243, 233, 0.12); transform: translateY(-3px); }
+.loom-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.loom-top strong { font-family: var(--font-display); font-size: 1.02rem; }
+.loom-day { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--saffron); letter-spacing: 0.04em; }
+.loom-maker { font-size: 0.86rem; color: #cfc4ae; }
+.loom-bar { height: 7px; border-radius: 99px; background: rgba(248, 243, 233, 0.18); overflow: hidden; margin-top: 7px; }
+.loom-fill { display: block; height: 100%; border-radius: 99px; background: repeating-linear-gradient(45deg, var(--saffron), var(--saffron) 6px, #b9761f 6px, #b9761f 12px); }
+
+/* --- karigar cards --- */
+.makers-head { display: grid; gap: 14px; margin-bottom: 36px; }
+@media (min-width: 1024px) {
+  .makers-head { grid-template-columns: 1.2fr 0.8fr; align-items: end; }
+  .makers-head .lead { margin: 0; }
+}
+.makers-head h2 { margin: 0; }
+.maker-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .maker-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .maker-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+.maker-card {
+  position: relative; display: grid; gap: 4px; align-content: start;
+  background: #fffdf7; border: 1px solid #e8dcc4; border-radius: 6px;
+  padding: 24px 24px 20px 96px; min-height: 168px;
+  box-shadow: 0 3px 0 rgba(38, 32, 25, 0.08), 0 14px 30px rgba(38, 32, 25, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.maker-card--tilt { transform: rotate(0.7deg); }
+.maker-card:hover { transform: rotate(0) translateY(-5px); box-shadow: 0 20px 40px rgba(38, 32, 25, 0.14); }
+.maker-seal {
+  position: absolute; left: 22px; top: 24px;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
+  color: var(--accent); border: 2px solid var(--accent);
+  box-shadow: inset 0 0 0 3px #fffdf7, inset 0 0 0 5px rgba(154, 59, 38, 0.45);
+  transform: rotate(-8deg);
+}
+.maker-name { font-family: var(--font-display); font-size: 1.32rem; font-weight: 700; line-height: 1.2; }
+.maker-craft { color: var(--ink-soft); font-size: 0.92rem; }
+.maker-note { color: var(--accent); font-size: 1.28rem; line-height: 1.25; transform: rotate(-1deg); }
+.maker-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; padding-top: 12px;
+  border-top: 1px dashed var(--line); font-size: 0.88rem; font-weight: 600; color: var(--ink-soft);
+}
+.maker-cta { margin-top: 8px; color: var(--accent); font-weight: 700; font-size: 0.94rem; }
+@media (max-width: 420px) {
+  .maker-card { padding: 88px 20px 18px; }
+  .maker-seal { top: 18px; left: 20px; }
+}
+
+/* --- safar map --- */
+.safar { background: var(--sand); border-block: 2px dashed var(--line); }
+.safar-map {
+  background: #fff8ea; border: 1.5px dashed var(--gold); border-radius: 14px;
+  padding: 26px 26px 10px; box-shadow: var(--shadow-card);
+}
+.safar-map svg { width: 100%; height: auto; }
+.safar-route { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: 7 7; stroke-linecap: round; }
+.safar-route--side { stroke: var(--gold); stroke-width: 2; }
+.safar-pin circle { fill: var(--accent); }
+.safar-pin-ring { fill: none !important; stroke: rgba(154, 59, 38, 0.45); stroke-width: 1.6; }
+.safar-home path { fill: var(--ink); }
+.safar-home text { font-family: var(--font-hand); font-size: 21px; fill: var(--accent); }
+.safar-stops {
+  list-style: none; margin: 8px 0 0; padding: 16px 0 12px;
+  border-top: 1px dashed var(--line);
+  display: grid; gap: 6px; grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .safar-stops { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .safar-stops { grid-template-columns: repeat(4, 1fr); } }
+.safar-stops a {
+  display: grid; gap: 1px; padding: 12px 14px; border-radius: 10px; min-height: 44px;
+  transition: background 0.2s ease;
+}
+.safar-stops a:hover { background: var(--sand); }
+.safar-stops strong { font-family: var(--font-display); font-size: 1.08rem; }
+.safar-stops span { font-size: 0.88rem; color: var(--ink-soft); }
+.safar-count { color: var(--accent) !important; font-weight: 700; }
+
+/* page banner bhi kagaz jaisa, neeche silai wali line */
+.page-head {
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(154, 59, 38, 0.05) 28px),
+    var(--sand);
+  border-bottom: 2px dashed var(--gold);
+}

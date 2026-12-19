@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatINR, Product } from '../../../core/models/product.model';
+import { ProductService } from '../../../core/services/product.service';
 
 @Component({
   selector: 'app-hero',
@@ -7,17 +9,21 @@ import { RouterLink } from '@angular/router';
   templateUrl: './hero.html',
   styleUrl: './hero.scss',
 })
-export class Hero {
-  // one full-bleed photo instead of a slider — the headline should do
-  // the talking, not five rotating banners
-  heroImage = 'https://images.pexels.com/photos/12579900/pexels-photo-12579900.jpeg?auto=compress&cs=tinysrgb&w=1800';
+export class Hero implements OnInit {
+  private productService = inject(ProductService);
+
+  // the shop opens with one real piece and the man who made it,
+  // not a banner. Local catalogue first so it paints instantly,
+  // then the API copy replaces it when it arrives.
+  piece = signal<Product | undefined>(this.productService.getProduct('kashmiri-pashmina-shawl'));
   imgFailed = signal(false);
 
-  // quick numbers shown along the bottom of the hero
-  stats = [
-    { value: '28', label: 'Pieces in the catalogue' },
-    { value: 'Every piece', label: 'Carries a Craft Passport' },
-    { value: '18 days', label: 'On our slowest pashmina' },
-    { value: 'COD', label: 'Pay at your door' },
-  ];
+  price = () => formatINR(this.piece()?.price ?? 4499);
+  mrp = () => formatINR(this.piece()?.mrp ?? 11999);
+
+  ngOnInit(): void {
+    this.productService.getProductDetail('kashmiri-pashmina-shawl').subscribe(res => {
+      if (res.product) this.piece.set(res.product);
+    });
+  }
 }

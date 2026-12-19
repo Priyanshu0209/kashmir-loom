@@ -1,30 +1,50 @@
-<section class="hero" aria-label="Welcome to Kashmir Loom">
-  <!-- full-bleed photo with a dark ink wash so the headline stays readable -->
-  @if (!imgFailed()) {
-    <img class="hero-img" [src]="heroImage" alt="" fetchpriority="high"
-         (error)="imgFailed.set(true)">
-  }
-  <div class="hero-shade" aria-hidden="true"></div>
-
-  <div class="container hero-inner">
+<section class="hero" aria-label="Karigar ki dukaan — Kashmir Loom">
+  <div class="container hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow eyebrow--light">Kashmir Loom · Est. in the valley</span>
-      <h1>Every thread has a name behind it.</h1>
-      <p class="hero-sub">Shawls, kurtas and craft from Kashmir — each piece sold with its Craft Passport: who made it, how, and how long it took.</p>
+      <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> Karigar ki dukaan · Srinagar se seedha aapke ghar</p>
+      <h1>Ye shawl <em>Ghulam Nabi Dar</em> ke haathon bani hai.</h1>
+      <p class="hero-sub">
+        Dal Lake Pashmina — unke wooden loom par <strong>18 din</strong> lagi.
+        Hum beech wala hata kar seedha karigar se lete hain, isliye har piece par
+        banane wale ka naam, sheher aur din likha milta hai. Daam bhi saaf:
+        <strong>{{ price() }}</strong> <s>{{ mrp() }}</s>, COD par ghar baithe.
+      </p>
       <div class="hero-ctas">
-        <a class="btn btn--primary" routerLink="/shop">Shop the Loom</a>
-        <a class="btn btn--ghost-light" routerLink="/about">Meet the Makers</a>
+        <a class="btn btn--primary" [routerLink]="['/product', piece()?.slug ?? 'kashmiri-pashmina-shawl']">Ye shawl dekho — {{ price() }}</a>
+        <a class="btn btn--outline" routerLink="/shop" [queryParams]="{ search: 'Ghulam Nabi Dar' }">Ghulam bhai ki dukaan</a>
       </div>
+      <ul class="hero-facts">
+        <li><strong>28</strong> pieces, har ek par karigar ka naam</li>
+        <li><strong>7 sheher</strong> — Srinagar se Lucknow tak</li>
+        <li><strong>₹999+</strong> par shipping free, COD available</li>
+      </ul>
     </div>
 
-    <dl class="hero-stats">
-      @for (stat of stats; track stat.label) {
-        <div class="stat">
-          <dt class="sr-only">{{ stat.label }}</dt>
-          <dd class="stat-value">{{ stat.value }}</dd>
-          <dd class="stat-label">{{ stat.label }}</dd>
+    <div class="hero-stage" aria-hidden="false">
+      <figure class="polaroid">
+        @if (piece() && !imgFailed()) {
+          <img [src]="piece()!.image" [alt]="piece()!.name" fetchpriority="high" (error)="imgFailed.set(true)">
+        } @else {
+          <span class="polaroid-fallback">Dal Lake<br>Pashmina</span>
+        }
+        <figcaption>Dal Lake Pashmina <span class="hand">— 18 din lage the</span></figcaption>
+      </figure>
+
+      <div class="passport-ticket" role="note" aria-label="Craft Passport of the Dal Lake Pashmina Shawl">
+        <div class="ticket-head">
+          <span>Craft Passport</span>
+          <span class="ticket-no">No. KL-001</span>
         </div>
-      }
-    </dl>
+        <dl>
+          <div><dt>Karigar</dt><dd>Ghulam Nabi Dar</dd></div>
+          <div><dt>Kala</dt><dd>Pashmina handloom</dd></div>
+          <div><dt>Jagah</dt><dd>Srinagar, Kashmir</dd></div>
+          <div><dt>Waqt</dt><dd>18 din, roz subah loom par</dd></div>
+        </dl>
+        <span class="stamp" aria-hidden="true">Haath<br>ki bani</span>
+      </div>
+
+      <p class="hero-note hand" aria-hidden="true">har piece ke saath aisi hi parchi jayegi →</p>
+    </div>
   </div>
 </section>

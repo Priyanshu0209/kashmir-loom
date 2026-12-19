@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Product } from '../../core/models/product.model';
+import { formatINR, Product } from '../../core/models/product.model';
 import { ProductService } from '../../core/services/product.service';
 import { RecentlyViewedService } from '../../core/services/recently-viewed.service';
 import { Hero } from '../../shared/components/hero/hero';
@@ -13,6 +13,47 @@ import { Testimonials } from '../../shared/components/testimonials/testimonials'
 import { NewsletterCta } from '../../shared/components/newsletter-cta/newsletter-cta';
 import { Reveal } from '../../shared/directives/reveal';
 
+/** One karigar and everything of theirs on the shelf. */
+interface Maker {
+  name: string;
+  craft: string;
+  origin: string;
+  pieces: number;
+  slowestDays: number;
+  fromPrice: string;
+  initials: string;
+  note: string;
+}
+
+/** A piece still being made — the "abhi loom par" strip. */
+interface OnLoom {
+  product: Product;
+  dayNow: number;
+  percent: number;
+}
+
+/** One stop on the Safar route. */
+interface SafarStop {
+  place: string;
+  craft: string;
+  pieces: number;
+  x: number;
+  y: number;
+}
+
+// chhoti si haath-likhi note har karigar ke card par —
+// dukaan wale board jaisi, badi-badi baatein nahi
+const MAKER_NOTES: Record<string, string> = {
+  'Ghulam Nabi Dar': '18 din wali shawl inhi ki hai',
+  'Shabana Bano': 'Lucknow se, sui-dhaaga haath me',
+  'Hajira Begum': 'Anantnag ki bunai, sardi ke liye best',
+  'Mohd. Ashraf': 'kundan ek-ek karke baithate hain',
+  'Bilal Ahmad Wani': 'chamda wala kaam, silai haath ki',
+  'Farooq Ahmad Bhat': 'aari ki kadhai, kurton par jaan',
+  'Ghulam Rasool': 'zari border wali shawl inki',
+  'Zahoor Ahmad': 'pit loom par check bunte hain',
+};
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, Hero, PerksStrip, CategoryGrid, ProductCard, SectionHeading, LookbookBanner, Testimonials, NewsletterCta, Reveal],
@@ -23,14 +64,17 @@ export class Home implements OnInit {
   private productService = inject(ProductService);
   private recentlyViewed = inject(RecentlyViewedService);
 
-  // bestsellers come from the API when it is reachable; the built-in
-  // trending list is the fallback so the rail is never empty
   bestsellers = signal<Product[]>([]);
   bestsellersLoading = signal(true);
   newArrivals = this.productService.getNewArrivals().slice(0, 8);
   recent = this.recentlyViewed.products().slice(0, 4);
 
-  // shop-by-occasion shortcuts into the right categories
+  // karigar, loom aur safar — pehle local catalogue se (turant
+  // dikhe), API aate hi wahi data live se refresh ho jata hai
+  makers = signal<Maker[]>(this.buildMakers(this.productService.getProducts()));
+  onLoom = signal<OnLoom[]>(this.buildOnLoom(this.productService.getProducts()));
+  safar = signal<SafarStop[]>(this.buildSafar(this.productService.getProducts()));
+
   occasions = [
     { title: 'The Wedding Edit', text: 'Ethnic sets, Nehru jackets & kundan', slug: 'ethnic' },
     { title: 'Festive Gifting', text: 'Pashminas and pieces with a story', slug: 'shawls' },
@@ -38,7 +82,6 @@ export class Home implements OnInit {
     { title: 'Winter in the Valley', text: 'Merino, quilts & woollen layers', slug: 'winter' },
   ];
 
-  // how a handcrafted piece reaches the shelf
   craftSteps = [
     { step: '01', title: 'Yarn from the valley', text: 'Pashmina, wool and silk are bought from families we know by name, not from a middleman\'s godown.' },
     { step: '02', title: 'Made slowly', text: 'A shawl can sit on a wooden loom for eighteen days. We would rather wait than rush the weaver.' },
@@ -46,7 +89,6 @@ export class Home implements OnInit {
     { step: '04', title: 'Loom to Door', text: 'Packed in Srinagar, delivered across India, Cash on Delivery if you prefer paying at the door.' },
   ];
 
-  // a Kashmiri weaver at his loom — the craft section's photo
   craftImage = 'https://www.luxuriesofkashmir.com/cdn/shop/articles/freepik__traditional-kashmiri-artisan-weaving-a-pashmina-sh__12711.jpg?v=1765172671';
   craftImgFailed = signal(false);
 
@@ -55,12 +97,74 @@ export class Home implements OnInit {
       this.bestsellers.set(res.items);
       this.bestsellersLoading.set(false);
     });
-    // refresh new arrivals from the API too, keeping the local list as fallback
-    this.productService.listProducts({ sort: 'rating', page: 1, limit: 24 }).subscribe(res => {
-      if (res.fromApi) {
-        const fresh = res.items.filter(p => p.isNew).slice(0, 8);
-        if (fresh.length > 0) this.newArrivals = fresh;
-      }
+    // poora catalogue ek baar — makers, loom strip, safar aur
+    // new arrivals sab isi se bante hain
+    this.productService.listProducts({ page: 1, limit: 50 }).subscribe(res => {
+      if (!res.fromApi || res.items.length === 0) return;
+      this.makers.set(this.buildMakers(res.items));
+      this.onLoom.set(this.buildOnLoom(res.items));
+      this.safar.set(this.buildSafar(res.items));
+      const fresh = res.items.filter(p => p.isNew).slice(0, 8);
+      if (fresh.length > 0) this.newArrivals = fresh;
     });
+  }
+
+  /** Group the catalogue by karigar, slowest (most haath ka kaam) first. */
+  private buildMakers(products: Product[]): Maker[] {
+    const byMaker = new Map<string, Product[]>();
+    for (const p of products) {
+      const name = p.craftPassport?.maker;
+      if (!name) continue;
+      byMaker.set(name, [...(byMaker.get(name) ?? []), p]);
+    }
+    return [...byMaker.entries()]
+      .map(([name, items]) => {
+        const passport = items[0].craftPassport!;
+        return {
+          name,
+          craft: passport.craft,
+          origin: passport.origin,
+          pieces: items.length,
+          slowestDays: Math.max(...items.map(i => i.craftPassport?.makingDays ?? 0)),
+          fromPrice: formatINR(Math.min(...items.map(i => i.price))),
+          initials: name.split(' ').filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join(''),
+          note: MAKER_NOTES[name] ?? `${passport.origin} se, haath ka kaam`,
+        };
+      })
+      .sort((a, b) => b.slowestDays - a.slowestDays || b.pieces - a.pieces)
+      .slice(0, 6);
+  }
+
+  /** The four slowest pieces, shown mid-making with a day counter. */
+  private buildOnLoom(products: Product[]): OnLoom[] {
+    return [...products]
+      .filter(p => (p.craftPassport?.makingDays ?? 0) >= 5)
+      .sort((a, b) => (b.craftPassport?.makingDays ?? 0) - (a.craftPassport?.makingDays ?? 0))
+      .slice(0, 4)
+      .map(p => {
+        const total = p.craftPassport!.makingDays;
+        // din ka hisaab product id se fixed hai, taaki har refresh
+        // par number idhar-udhar na bhage
+        const dayNow = Math.max(1, Math.min(total - 1, ((Number(p.id) * 7) % total) + 1));
+        return { product: p, dayNow, percent: Math.round((dayNow / total) * 100) };
+      });
+  }
+
+  /** Route stops with piece counts; positions are for the SVG map. */
+  private buildSafar(products: Product[]): SafarStop[] {
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      const origin = p.craftPassport?.origin;
+      if (origin) counts.set(origin, (counts.get(origin) ?? 0) + 1);
+    }
+    const stops: Omit<SafarStop, 'pieces'>[] = [
+      { place: 'Srinagar', craft: 'Pashmina, aari, kundan', x: 150, y: 62 },
+      { place: 'Baramulla', craft: 'Linen aur flannel', x: 84, y: 40 },
+      { place: 'Budgam', craft: 'Pit loom ke check', x: 108, y: 108 },
+      { place: 'Pulwama', craft: 'Bacchon ke kurte', x: 178, y: 122 },
+      { place: 'Anantnag', craft: 'Merino ki bunai', x: 232, y: 104 },
+      { place: 'Lucknow', craft: 'Chikankari kadhai', x: 420, y: 208 },
+    ];
+    return stops.map(s => ({ ...s, pieces: counts.get(s.place) ?? 0 }));
   }
 }

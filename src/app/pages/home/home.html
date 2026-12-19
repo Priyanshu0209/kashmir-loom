@@ -1,33 +1,63 @@
 <app-hero></app-hero>
-<app-perks-strip></app-perks-strip>
 
-<section class="section" aria-label="Shop by category">
+<!-- abhi loom par: jo pieces is waqt ban rahe hain -->
+<section class="loom-strip" aria-label="Abhi loom par ban raha hai">
   <div class="container">
-    <app-section-heading eyebrow="From the valley" title="Shop by Category" linkText="View all products" linkRoute="/shop"></app-section-heading>
-    <app-category-grid></app-category-grid>
-  </div>
-</section>
-
-<!-- shop by occasion: shortcuts for people shopping with a plan -->
-<section class="occasions" aria-label="Shop by occasion">
-  <div class="container">
-    <app-section-heading eyebrow="Shopping with a plan?" title="Shop by Occasion"></app-section-heading>
-    <div class="occasion-grid">
-      @for (occasion of occasions; track occasion.slug) {
-        <a class="occasion-card" [routerLink]="['/category', occasion.slug]" appReveal>
-          <span class="occasion-title">{{ occasion.title }}</span>
-          <span class="occasion-text">{{ occasion.text }}</span>
-          <span class="occasion-link">Shop now →</span>
+    <div class="loom-head">
+      <h2><span class="live-dot" aria-hidden="true"></span> Abhi loom par</h2>
+      <p>Ye pieces is waqt karigaron ke haath me hain. Din gin kar rakhe hain humne.</p>
+    </div>
+    <div class="loom-grid">
+      @for (item of onLoom(); track item.product.slug) {
+        <a class="loom-card" [routerLink]="['/product', item.product.slug]" appReveal>
+          <span class="loom-top">
+            <strong>{{ item.product.name }}</strong>
+            <span class="loom-day">din {{ item.dayNow }}/{{ item.product.craftPassport?.makingDays }}</span>
+          </span>
+          <span class="loom-maker">{{ item.product.craftPassport?.maker }} · {{ item.product.craftPassport?.origin }}</span>
+          <span class="loom-bar" role="img" [attr.aria-label]="'Day ' + item.dayNow + ' of ' + item.product.craftPassport?.makingDays">
+            <span class="loom-fill" [style.width.%]="item.percent"></span>
+          </span>
         </a>
       }
     </div>
   </div>
 </section>
 
-<!-- bestsellers: a sideways-scrolling rail, so it does not look like the grid below it -->
+<!-- karigar ki dukaan: pehle banane wala, phir product -->
+<section class="section makers" aria-label="Karigaron se miliye">
+  <div class="container">
+    <div class="makers-head">
+      <div>
+        <span class="eyebrow">Karigar ki dukaan</span>
+        <h2>Pehle banane wale ko jaano,<br>phir uski dukaan dekho.</h2>
+      </div>
+      <p class="lead">Har karigar ki apni chhoti si dukaan hai yahan. Card dabao, seedha unke pieces khul jayenge — beech me koi middleman nahi.</p>
+    </div>
+    <div class="maker-grid">
+      @for (maker of makers(); track maker.name; let i = $index) {
+        <a class="maker-card" [class.maker-card--tilt]="i % 2 === 1"
+           routerLink="/shop" [queryParams]="{ search: maker.name }" appReveal
+           [attr.aria-label]="maker.name + ' ki dukaan — ' + maker.pieces + ' pieces'">
+          <span class="maker-seal" aria-hidden="true">{{ maker.initials }}</span>
+          <span class="maker-name">{{ maker.name }}</span>
+          <span class="maker-craft">{{ maker.craft }} · {{ maker.origin }}</span>
+          <span class="maker-note hand">{{ maker.note }}</span>
+          <span class="maker-meta">
+            <span>{{ maker.pieces }} {{ maker.pieces === 1 ? 'piece' : 'pieces' }} dukaan me</span>
+            <span>{{ maker.fromPrice }} se shuru</span>
+          </span>
+          <span class="maker-cta">Dukaan kholo →</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- bestsellers rail -->
 <section class="section section--sand" aria-label="Bestselling products">
   <div class="container">
-    <app-section-heading eyebrow="Most loved" title="Bestsellers" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+    <app-section-heading eyebrow="Sabse zyada bikne wale" title="Log ye le rahe hain" linkText="Poori dukaan" linkRoute="/shop"></app-section-heading>
   </div>
   <div class="container rail-wrap">
     @if (bestsellersLoading()) {
@@ -44,12 +74,67 @@
           </div>
         }
       </div>
-      <p class="rail-hint" aria-hidden="true">Scroll sideways for more →</p>
+      <p class="rail-hint" aria-hidden="true">Side me scroll karo, aur bhi hain →</p>
     }
   </div>
 </section>
 
-<!-- craft / heritage story, with a real photo of the work -->
+<!-- safar: sheher se sheher, loom se darwaze tak -->
+<section class="section safar" aria-label="Safar — kahan se aata hai har piece">
+  <div class="container">
+    <div class="makers-head">
+      <div>
+        <span class="eyebrow">Safar</span>
+        <h2>Srinagar ke loom se<br>aapke darwaze tak.</h2>
+      </div>
+      <p class="lead">Map par sheher dabao — wahan ke karigaron ke pieces khul jayenge. Aakhri stop aapka ghar hai, wahan COD par paise dena.</p>
+    </div>
+
+    <div class="safar-map" appReveal>
+      <svg viewBox="0 0 640 300" role="img" aria-label="Route map from Srinagar and Lucknow to your door">
+        <path class="safar-route" d="M84 40 C 110 70, 128 52, 150 62 C 190 80, 205 118, 232 104 C 300 70, 360 160, 420 208 C 470 248, 530 238, 578 252" />
+        <path class="safar-route safar-route--side" d="M150 62 C 132 84, 118 96, 108 108 C 132 128, 156 124, 178 122" />
+        @for (stop of safar(); track stop.place) {
+          <g class="safar-pin">
+            <circle [attr.cx]="stop.x" [attr.cy]="stop.y" r="7" />
+            <circle class="safar-pin-ring" [attr.cx]="stop.x" [attr.cy]="stop.y" r="14" />
+          </g>
+        }
+        <g class="safar-home">
+          <path d="M562 252 l16 -14 l16 14 v16 h-32 z" />
+          <text x="578" y="288" text-anchor="middle">aapka darwaza</text>
+        </g>
+      </svg>
+      <ul class="safar-stops">
+        @for (stop of safar(); track stop.place) {
+          <li>
+            <a routerLink="/shop" [queryParams]="{ search: stop.place }">
+              <strong>{{ stop.place }}</strong>
+              <span>{{ stop.craft }}</span>
+              <span class="safar-count">{{ stop.pieces }} {{ stop.pieces === 1 ? 'piece' : 'pieces' }}</span>
+            </a>
+          </li>
+        }
+        <li class="safar-stop--home">
+          <a routerLink="/shipping-returns">
+            <strong>Aapka darwaza</strong>
+            <span>Poore India me delivery, COD par payment</span>
+            <span class="safar-count">₹999+ shipping free</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-label="Shop by category">
+  <div class="container">
+    <app-section-heading eyebrow="Kya chahiye aaj?" title="Category se chuno" linkText="Saare products" linkRoute="/shop"></app-section-heading>
+    <app-category-grid></app-category-grid>
+  </div>
+</section>
+
+<!-- craft story -->
 <section class="craft" aria-label="Handcrafted in Kashmir">
   <div class="container craft-inner" appReveal>
     <div class="craft-media">
@@ -59,19 +144,18 @@
       <span class="craft-tag">Srinagar, Kashmir</span>
     </div>
     <div class="craft-copy">
-      <span class="eyebrow">The Craft Passport</span>
-      <h2>You should know whose hands made it.</h2>
-      <p class="lead">Most stores hide the maker behind a label. We do the opposite: every product on Kashmir Loom carries a Craft Passport with the artisan's name, the technique, the place and the days it took. A pashmina is not "handcrafted" in the abstract — it is eighteen days of one person's work, and his name is on the page.</p>
+      <span class="eyebrow">Craft Passport</span>
+      <h2>Naam chhupana humne seekha hi nahi.</h2>
+      <p class="lead">Badi dukaanen karigar ko label ke peeche chhupa deti hain. Hum ulta karte hain — har piece ke saath ek parchi jaati hai: kisne banaya, kaise banaya, kahan banaya, kitne din lage. Pashmina sirf "handcrafted" nahi hoti, wo kisi ke 18 din hote hain.</p>
       <div class="craft-stats">
-        <div class="craft-stat"><strong>28</strong><span>Pieces, each with a named maker</span></div>
-        <div class="craft-stat"><strong>1–18 days</strong><span>Of handwork in every piece</span></div>
-        <div class="craft-stat"><strong>Friday</strong><span>New pieces off the loom</span></div>
+        <div class="craft-stat"><strong>28</strong><span>Pieces, sab par karigar ka naam</span></div>
+        <div class="craft-stat"><strong>1–18 din</strong><span>Haath ka kaam har piece me</span></div>
+        <div class="craft-stat"><strong>Shukravaar</strong><span>Naye pieces loom se utarte hain</span></div>
       </div>
-      <a class="btn btn--outline" routerLink="/about">Why we name the maker</a>
+      <a class="btn btn--outline" routerLink="/about">Hum naam kyun likhte hain</a>
     </div>
   </div>
 
-  <!-- how a piece travels from the valley to your door -->
   <div class="container craft-process">
     <ol class="process-grid">
       @for (step of craftSteps; track step.step) {
@@ -85,11 +169,26 @@
   </div>
 </section>
 
+<section class="occasions" aria-label="Shop by occasion">
+  <div class="container">
+    <app-section-heading eyebrow="Plan bana ke aaye ho?" title="Mauqe ke hisaab se" ></app-section-heading>
+    <div class="occasion-grid">
+      @for (occasion of occasions; track occasion.slug) {
+        <a class="occasion-card" [routerLink]="['/category', occasion.slug]" appReveal>
+          <span class="occasion-title">{{ occasion.title }}</span>
+          <span class="occasion-text">{{ occasion.text }}</span>
+          <span class="occasion-link">Dekho →</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
 <app-lookbook-banner></app-lookbook-banner>
 
 <section class="section" aria-label="New arrivals">
   <div class="container">
-    <app-section-heading eyebrow="Just landed" title="New Arrivals" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+    <app-section-heading eyebrow="Abhi-abhi aaye" title="Loom se taaza" linkText="Poori dukaan" linkRoute="/shop"></app-section-heading>
     <div class="product-grid">
       @for (product of newArrivals; track product.slug) {
         <app-product-card [product]="product"></app-product-card>
@@ -101,7 +200,7 @@
 @if (recent.length > 0) {
   <section class="section section--sand" aria-label="Recently viewed products">
     <div class="container">
-      <app-section-heading eyebrow="Your trail" title="Recently Viewed" linkText="Shop all" linkRoute="/shop"></app-section-heading>
+      <app-section-heading eyebrow="Aap dekh rahe the" title="Wahi wale pieces" linkText="Poori dukaan" linkRoute="/shop"></app-section-heading>
       <div class="product-grid">
         @for (product of recent; track product.slug) {
           <app-product-card [product]="product"></app-product-card>
@@ -111,5 +210,6 @@
   </section>
 }
 
+<app-perks-strip></app-perks-strip>
 <app-testimonials></app-testimonials>
 <app-newsletter-cta></app-newsletter-cta>
