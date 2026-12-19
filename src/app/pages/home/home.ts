@@ -85,7 +85,7 @@ export class Home implements OnInit {
   ];
 
   craftSteps = [
-    { step: '01', title: 'Yarn from the valley', text: 'Pashmina, wool and silk are bought from families we know by name, not from a middleman\'s godown.' },
+    { step: '01', title: 'Yarn from the valley', text: 'Pashmina, wool and silk are bought from families we know by name, not from a middleman\'s warehouse.' },
     { step: '02', title: 'Made slowly', text: 'A shawl can sit on a wooden loom for eighteen days. We would rather wait than rush the weaver.' },
     { step: '03', title: 'Passport stamped', text: 'Before listing, each piece gets its Craft Passport — maker, technique, place, days of work.' },
     { step: '04', title: 'Loom to Door', text: 'Packed in Srinagar, delivered across India, Cash on Delivery if you prefer paying at the door.' },
@@ -175,9 +175,9 @@ export class Home implements OnInit {
     const stops: Omit<SafarStop, 'pieces'>[] = [
       { place: 'Srinagar', craft: 'Pashmina, aari, kundan', x: 150, y: 62 },
       { place: 'Baramulla', craft: 'Linen and flannel', x: 84, y: 40 },
-      { place: 'Budgam', craft: 'Pit loom ke check', x: 108, y: 108 },
-      { place: 'Pulwama', craft: 'Bacchon ke kurte', x: 178, y: 122 },
-      { place: 'Anantnag', craft: 'Merino ki bunai', x: 232, y: 104 },
+      { place: 'Budgam', craft: 'Checks on a pit loom', x: 108, y: 108 },
+      { place: 'Pulwama', craft: 'Kurtas for children', x: 178, y: 122 },
+      { place: 'Anantnag', craft: 'Merino knitwear', x: 232, y: 104 },
       { place: 'Lucknow', craft: 'Chikankari embroidery', x: 420, y: 208 },
     ];
     return stops.map(s => ({ ...s, pieces: counts.get(s.place) ?? 0 }));

@@ -1,5 +1,6 @@
 import { Component, HostListener, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductService } from '../../../core/services/product.service';
@@ -20,6 +21,19 @@ export class Header {
   auth = inject(AuthService);
 
   categories = this.productService.getCategories();
+  // Which category the shopper is browsing, so the strip highlights
+  // that one instead of always lighting up "All".
+  activeCategory = signal<string>('all');
+
+  constructor() {
+    const sync = (url: string) => {
+      const match = url.match(/^\/category\/([^/?#]+)/);
+      const query = url.match(/[?&]category=([^&#]+)/);
+      this.activeCategory.set(match ? decodeURIComponent(match[1]) : query ? decodeURIComponent(query[1]) : 'all');
+    };
+    sync(this.router.url);
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => sync(e.urlAfterRedirects));
+  }
 
   // mobile menu open/close state
   menuOpen = signal(false);

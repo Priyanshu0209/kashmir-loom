@@ -52,7 +52,7 @@
           }
         </p>
         @if (gallery().length > 1) {
-          <div class="thumbs" role="group" aria-label="Product and collection photos">
+          <div class="thumbs" role="group" aria-label="Product photos">
             @for (view of gallery(); track $index; let i = $index) {
               <button type="button" class="thumb" [class.active]="activeView() === i"
                       [attr.aria-pressed]="activeView() === i"

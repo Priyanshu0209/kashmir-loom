@@ -71,9 +71,9 @@
   <!-- category strip: scrollable on small screens, wraps on desktop -->
   <nav class="cat-bar" aria-label="Shop by category">
     <div class="container cat-bar-inner">
-      <button type="button" class="cat-link cat-link--all" (click)="shopCategory('all')">All</button>
+      <button type="button" class="cat-link cat-link--all" [class.cat-link--active]="activeCategory() === 'all'" [attr.aria-pressed]="activeCategory() === 'all'" (click)="shopCategory('all')">All</button>
       @for (cat of categories; track cat.slug) {
-        <button type="button" class="cat-link" (click)="shopCategory(cat.slug)">{{ cat.name }}</button>
+        <button type="button" class="cat-link" [class.cat-link--active]="activeCategory() === cat.slug" [attr.aria-pressed]="activeCategory() === cat.slug" (click)="shopCategory(cat.slug)">{{ cat.name }}</button>
       }
     </div>
   </nav>

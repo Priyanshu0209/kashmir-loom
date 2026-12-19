@@ -24,7 +24,10 @@ export class Wishlist {
   failedImages = signal<Set<string>>(new Set());
 
   sizeFor(product: Product): string {
-    return this.chosenSize()[product.slug] ?? product.sizes[0] ?? 'One Size';
+    const saved = this.wishlist.savedSize(product.slug);
+    return this.chosenSize()[product.slug]
+      ?? (saved && product.sizes.includes(saved) ? saved : undefined)
+      ?? product.sizes[0] ?? 'One Size';
   }
 
   pickSize(product: Product, size: string): void {

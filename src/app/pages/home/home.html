@@ -38,7 +38,7 @@
       @for (maker of makers(); track maker.name; let i = $index) {
         <a class="maker-card" [class.maker-card--tilt]="i % 2 === 1"
            routerLink="/shop" [queryParams]="{ search: maker.name }" appReveal
-           [attr.aria-label]="maker.name + ' — ' + maker.pieces + ' pieces'">
+           [attr.aria-label]="maker.name + ' — ' + maker.pieces + (maker.pieces === 1 ? ' piece' : ' pieces')">
           <span class="maker-seal" aria-hidden="true">{{ maker.initials }}</span>
           <span class="maker-name">{{ maker.name }}</span>
           <span class="maker-craft">{{ maker.craft }} · {{ maker.origin }}</span>

@@ -59,7 +59,7 @@
 @media (hover: none) { .wish-btn { opacity: 1; transform: none; } } /* always visible on touch screens */
 
 .card-view {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  position: absolute; left: 0; right: 56px; bottom: 0; z-index: 1;
   padding: 10px;
   background: rgba(28, 25, 23, 0.85);
     color: var(--ivory);
@@ -103,7 +103,7 @@
 /* the maker's name sits right under the product name, on purpose */
 .card-maker {
   margin: 0; font-family: var(--font-hand); font-size: 1.12rem; color: var(--accent); font-weight: 600; line-height: 1.2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 3px;
 }
 
 /* din wala thappa — photo ke neeche bayein kone par */

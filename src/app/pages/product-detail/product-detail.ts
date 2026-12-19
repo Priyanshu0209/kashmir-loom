@@ -101,6 +101,10 @@ export class ProductDetail {
       const product = res.product;
       this.product.set(product);
       if (!product) return;
+      // Gallery shows this product's own photo only. Other pieces from
+      // the collection sit in the related section below, so nobody
+      // mistakes another product's photo for this one.
+      this.gallery.set([{ image: product.image, caption: product.name }]);
 
       // pick the first size that is actually in stock
       const firstAvailable = product.sizes.find(size => this.stockFor(product, size) !== 0);
@@ -116,15 +120,6 @@ export class ProductDetail {
   private loadRelated(product: Product): void {
     this.productService.getRelatedAsync(product, 4).subscribe(res => {
       this.related.set(res.items);
-      // gallery thumbnails: own photo + collection photos, labelled
-      this.gallery.set([
-        { image: product.image, caption: product.name },
-        ...res.items.slice(0, 3).map(item => ({
-          image: item.image,
-          caption: `Also in this collection: ${item.name}`,
-          slug: item.slug,
-        })),
-      ]);
     });
   }
 
@@ -235,7 +230,7 @@ export class ProductDetail {
 
   toggleWishlist(): void {
     const p = this.product();
-    if (p) this.wishlist.toggle(p);
+    if (p) this.wishlist.toggle(p, this.selectedSize());
   }
 
   // ---- pincode estimate -------------------------------------------------

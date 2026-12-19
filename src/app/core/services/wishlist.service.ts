@@ -7,6 +7,7 @@ import { ProductService } from './product.service';
 import { ToastService } from './toast.service';
 
 const STORAGE_KEY = 'kashmir-loom-wishlist';
+const SIZE_KEY = 'kashmir-loom-wishlist-sizes';
 
 /**
  * Wishlist. Guests keep theirs in localStorage (full product copies,
@@ -37,15 +38,40 @@ export class WishlistService {
   }
 
   /** Heart-button behaviour: add if absent, remove if present. */
-  toggle(product: Product): void {
+  toggle(product: Product, size?: string): void {
     if (this.has(product.slug)) {
       this.remove(product);
     } else {
-      this.add(product);
+      this.add(product, size);
     }
   }
 
-  add(product: Product): void {
+  /** Size the shopper picked when saving this piece, if any. */
+  savedSize(slug: string): string | undefined {
+    return this.loadSizes()[slug];
+  }
+
+  private loadSizes(): Record<string, string> {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SIZE_KEY) ?? '{}') as Record<string, string>;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private saveSize(slug: string, size?: string): void {
+    try {
+      const sizes = this.loadSizes();
+      if (size) sizes[slug] = size; else delete sizes[slug];
+      localStorage.setItem(SIZE_KEY, JSON.stringify(sizes));
+    } catch {
+      // private mode — size memory just will not persist
+    }
+  }
+
+  add(product: Product, size?: string): void {
+    if (size) this.saveSize(product.slug, size);
     if (this.has(product.slug)) return;
     this.items.update(list => [product, ...list]);
     this.saveLocal();
@@ -54,6 +80,7 @@ export class WishlistService {
   }
 
   remove(product: Product, silent = false): void {
+    this.saveSize(product.slug);
     this.items.update(list => list.filter(p => p.slug !== product.slug));
     this.saveLocal();
     if (!silent) this.toast.info(`${product.name} removed from your wishlist.`);
