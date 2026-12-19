@@ -157,9 +157,12 @@ provider — models, relations and indexes are identical.
 
 ## Deployment: Vercel + Neon (how the live site runs)
 
-The shop and this API deploy as one Vercel project. `api/[...path].js`
+The shop and this API deploy as one Vercel project. `api/index.js`
 at the repo root serves this Express app under `/api/v1` on the shop's
-own domain, and `scripts/vercel-build.sh` does the rest at build time:
+own domain (`vercel.json` rewrites every `/api/*` request to that one
+function; a `[...path]` catch-all file only matched one path segment,
+so nested routes never reached Express), and `scripts/vercel-build.sh`
+does the rest at build time:
 install, generate the Postgres Prisma client, push the schema, seed
 the catalogue (idempotent upserts), compile the API, build Angular.
 
