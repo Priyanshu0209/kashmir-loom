@@ -89,6 +89,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/orders/order-detail').then(m => m.OrderDetail),
   },
   {
+    path: 'admin/orders',
+    title: 'Admin — All Orders | Kashmir Loom',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/admin/admin-orders').then(m => m.AdminOrders),
+  },
+  {
     path: 'about',
     title: 'About Us | Kashmir Loom',
     loadComponent: () => import('./pages/about/about').then(m => m.About),

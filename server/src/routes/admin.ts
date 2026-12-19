@@ -40,7 +40,7 @@ adminRouter.get(
         prisma.order.findMany({
           orderBy: { id: 'desc' },
           take: 5,
-          include: { items: true },
+          include: { items: { include: { product: { select: { slug: true, image: true } } } } },
         }),
       ]);
 
@@ -76,7 +76,10 @@ adminRouter.get(
       prisma.order.findMany({
         where,
         orderBy: { id: 'desc' },
-        include: { items: true },
+        include: {
+          user: { select: { name: true, email: true } },
+          items: { include: { product: { select: { slug: true, image: true } } } },
+        },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
       }),
@@ -102,7 +105,7 @@ adminRouter.patch(
     const order = await prisma.$transaction(async (tx) => {
       const existing = await tx.order.findUnique({
         where: { id: Number(req.params.id) },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
       });
       if (!existing) throw new ApiError(404, 'Order not found');
       if (existing.status === 'cancelled' || existing.status === 'delivered') {
@@ -136,7 +139,7 @@ adminRouter.patch(
                 ? 'cancelled'
                 : existing.paymentStatus,
         },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
       });
     }, { maxWait: 20000, timeout: 20000 });
 

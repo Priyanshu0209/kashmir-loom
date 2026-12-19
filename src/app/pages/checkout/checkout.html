@@ -110,6 +110,7 @@
       <div class="row row--total"><dt>{{ paymentMethod() === 'COD' ? 'To pay on delivery' : 'To pay now' }}</dt><dd>{{ money(cart.total()) }}</dd></div>
     </dl>
 
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
     <button type="button" class="btn btn--primary btn--block" (click)="placeOrder()"
             [disabled]="placing() || cart.items().length === 0">
       @if (placing()) { <span class="spinner" aria-hidden="true"></span> Placing your order… }

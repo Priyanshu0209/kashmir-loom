@@ -1,16 +1,17 @@
 <section class="page-head">
   <div class="container">
     <p class="crumbs"><a routerLink="/">Home</a> / <span>Your Account</span></p>
-    <h1>Namaste, {{ auth.firstName() || 'friend' }}</h1>
+    <h1>Hello, {{ auth.firstName() || 'friend' }}</h1>
     <p class="lead">Your profile, saved addresses and order history.</p>
   </div>
 </section>
 
 <div class="container account-layout">
   <nav class="account-nav card-box" aria-label="Account sections">
-    <a routerLink="/orders">Your Orders</a>
+    <a routerLink="/orders">My Orders @if (orderCount() !== null) { ({{ orderCount() }}) }</a>
     <a routerLink="/wishlist">Wishlist @if (wishlist.count() > 0) { ({{ wishlist.count() }}) }</a>
     <a routerLink="/cart">Your Bag @if (cart.count() > 0) { ({{ cart.count() }}) }</a>
+    @if (auth.isAdmin()) { <a routerLink="/admin/orders">Admin — All Orders</a> }
     <a routerLink="/shop">Continue Shopping</a>
     <button type="button" class="logout-btn" (click)="logout()">Sign Out</button>
   </nav>

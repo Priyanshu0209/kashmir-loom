@@ -232,7 +232,7 @@ export class ProductService {
         sort: query.sort && query.sort !== 'featured' ? query.sort : undefined,
         page,
         limit,
-      }, 4500)
+      }, 15000)
       .pipe(
         map(res => ({
           items: (res.items ?? []).map(item => this.normaliseProduct(item)),
@@ -248,7 +248,7 @@ export class ProductService {
   /** Karigar ki dukaan — makers API se, fallback local catalogue se. */
   getMakers(limit = 6): Observable<{ items: MakerProfile[]; fromApi: boolean }> {
     return this.api
-      .get<{ items: Record<string, unknown>[] }>('/makers', { limit: 48 }, 4500)
+      .get<{ items: Record<string, unknown>[] }>('/makers', { limit: 48 }, 15000)
       .pipe(
         map(res => ({
           items: (res.items ?? []).map(raw => this.normaliseMaker(raw))
@@ -279,7 +279,7 @@ export class ProductService {
   }
 
   getCategoriesAsync(): Observable<{ items: Category[]; fromApi: boolean }> {
-    return this.api.get<{ items: Record<string, unknown>[] }>('/categories', undefined, 4500).pipe(
+    return this.api.get<{ items: Record<string, unknown>[] }>('/categories', undefined, 15000).pipe(
       map(res => ({ items: (res.items ?? []).map(c => this.normaliseCategory(c)), fromApi: true })),
       catchError(() => of({ items: CATEGORIES, fromApi: false })),
     );
@@ -290,7 +290,7 @@ export class ProductService {
    * so we only fall back when the API could not be reached at all.
    */
   getProductDetail(slug: string): Observable<{ product: Product | undefined; fromApi: boolean }> {
-    return this.api.get<Record<string, unknown>>(`/products/${encodeURIComponent(slug)}`, undefined, 4500).pipe(
+    return this.api.get<Record<string, unknown>>(`/products/${encodeURIComponent(slug)}`, undefined, 15000).pipe(
       map(raw => ({ product: this.normaliseProduct(unwrap(raw, 'product')), fromApi: true })),
       catchError((err: unknown) => {
         if (err instanceof ApiError && err.status === 404) {
@@ -303,7 +303,7 @@ export class ProductService {
 
   getRelatedAsync(product: Product, count = 4): Observable<{ items: Product[]; fromApi: boolean }> {
     return this.api
-      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(product.slug)}/related`, undefined, 4500)
+      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(product.slug)}/related`, undefined, 15000)
       .pipe(
         map(res => ({
           items: (res.items ?? []).map(item => this.normaliseProduct(item)).slice(0, count),
@@ -326,7 +326,7 @@ export class ProductService {
 
   getReviews(slug: string): Observable<Review[]> {
     return this.api
-      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(slug)}/reviews`, undefined, 6000)
+      .get<{ items: Record<string, unknown>[] }>(`/products/${encodeURIComponent(slug)}/reviews`, undefined, 15000)
       .pipe(map(res => (res.items ?? []).map(r => this.normaliseReview(r))));
   }
 

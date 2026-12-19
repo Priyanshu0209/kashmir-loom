@@ -46,6 +46,28 @@ export class OrderService {
       .pipe(map(raw => this.normaliseOrder(unwrap(raw))));
   }
 
+  /** Admin: every order in the store, newest first, with who placed it. */
+  listAllOrders(): Observable<{ orders: Order[]; total: number }> {
+    return this.api
+      .get<{ items: Record<string, unknown>[]; total: number }>('/admin/orders', { limit: 100 })
+      .pipe(map(res => ({
+        orders: (res.items ?? []).map(raw => this.normaliseOrder(raw)),
+        total: res.total ?? (res.items ?? []).length,
+      })));
+  }
+
+  /** Admin: headline numbers for the top of the orders page. */
+  adminStats(): Observable<{ totalOrders: number; revenue: number; totalUsers: number }> {
+    return this.api.get('/admin/stats');
+  }
+
+  /** Admin: move an order along (confirmed, shipped, delivered, ...). */
+  updateStatus(id: string | number, status: OrderStatus): Observable<Order> {
+    return this.api
+      .patch<Record<string, unknown>>(`/admin/orders/${encodeURIComponent(String(id))}/status`, { status })
+      .pipe(map(raw => this.normaliseOrder(unwrap(raw))));
+  }
+
   cancelOrder(id: string): Observable<Order> {
     return this.api
       .post<Record<string, unknown>>(`/orders/${encodeURIComponent(id)}/cancel`, {})
@@ -78,6 +100,8 @@ export class OrderService {
       paymentStatus: raw['paymentStatus'] ? String(raw['paymentStatus']) : undefined,
       payment: (raw['payment'] as Order['payment']) ?? undefined,
       address: this.normaliseAddress(raw['address'] ?? raw['shippingAddress']),
+      customerName: raw['customerName'] ? String(raw['customerName']) : undefined,
+      customerEmail: raw['customerEmail'] ? String(raw['customerEmail']) : undefined,
       createdAt: raw['createdAt'] ? String(raw['createdAt']) : undefined,
     };
   }

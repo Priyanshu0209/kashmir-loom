@@ -7,6 +7,7 @@ import { AddressService } from '../../core/services/address.service';
 import { errorMessage } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { AddressForm } from '../../shared/components/address-form/address-form';
@@ -22,10 +23,12 @@ export class Account implements OnInit {
   cart = inject(CartService);
   wishlist = inject(WishlistService);
   private addresses = inject(AddressService);
+  private orders = inject(OrderService);
   private toast = inject(ToastService);
   private router = inject(Router);
 
   profileLoading = signal(true);
+  orderCount = signal<number | null>(null);
   profileError = signal('');
 
   addressList = signal<Address[]>([]);
@@ -50,6 +53,10 @@ export class Account implements OnInit {
       },
     });
     this.loadAddresses();
+    this.orders.listOrders().subscribe({
+      next: list => this.orderCount.set(list.length),
+      error: () => this.orderCount.set(null),
+    });
   }
 
   loadAddresses(): void {

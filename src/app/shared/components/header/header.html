@@ -42,6 +42,12 @@
         <span class="action-text">{{ auth.isLoggedIn() ? auth.firstName() : 'Sign In' }}</span>
       </a>
 
+      @if (auth.isLoggedIn()) {
+        <a class="action-link" routerLink="/orders" aria-label="My orders and tracking">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+          <span class="action-text">My Orders</span>
+        </a>
+      }
       <a class="action-link" routerLink="/wishlist"
          [attr.aria-label]="'Your wishlist, ' + wishlist.count() + ' items'">
         <span class="bag-icon">
@@ -87,7 +93,7 @@
     <a routerLink="/wishlist" (click)="closeMenu()">Wishlist @if (wishlist.count() > 0) { ({{ wishlist.count() }}) }</a>
     @if (auth.isLoggedIn()) {
       <a routerLink="/account" (click)="closeMenu()">Your Account</a>
-      <a routerLink="/orders" (click)="closeMenu()">Your Orders</a>
+      <a routerLink="/orders" (click)="closeMenu()">My Orders</a>
     } @else {
       <a routerLink="/login" (click)="closeMenu()">Sign In</a>
       <a routerLink="/register" (click)="closeMenu()">Create Account</a>

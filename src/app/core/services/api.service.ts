@@ -34,25 +34,25 @@ export const OFFLINE_MESSAGE =
 export class ApiService {
   private http = inject(HttpClient);
 
-  get<T>(path: string, params?: Record<string, string | number | boolean | undefined>, timeoutMs = 8000): Observable<T> {
+  get<T>(path: string, params?: Record<string, string | number | boolean | undefined>, timeoutMs = 20000): Observable<T> {
     return this.http
       .get<T>(API_BASE_URL + path, { params: this.toParams(params) })
       .pipe(timeout(timeoutMs), catchError(err => throwError(() => this.normalise(err))));
   }
 
-  post<T>(path: string, body: unknown, timeoutMs = 10000): Observable<T> {
+  post<T>(path: string, body: unknown, timeoutMs = 30000): Observable<T> {
     return this.http
       .post<T>(API_BASE_URL + path, body)
       .pipe(timeout(timeoutMs), catchError(err => throwError(() => this.normalise(err))));
   }
 
-  patch<T>(path: string, body: unknown, timeoutMs = 10000): Observable<T> {
+  patch<T>(path: string, body: unknown, timeoutMs = 30000): Observable<T> {
     return this.http
       .patch<T>(API_BASE_URL + path, body)
       .pipe(timeout(timeoutMs), catchError(err => throwError(() => this.normalise(err))));
   }
 
-  delete<T>(path: string, timeoutMs = 10000): Observable<T> {
+  delete<T>(path: string, timeoutMs = 20000): Observable<T> {
     return this.http
       .delete<T>(API_BASE_URL + path)
       .pipe(timeout(timeoutMs), catchError(err => throwError(() => this.normalise(err))));

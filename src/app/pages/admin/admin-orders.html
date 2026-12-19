@@ -1,0 +1,100 @@
+<section class="page-head">
+  <div class="container">
+    <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/account">Account</a> / <span>Admin Orders</span></p>
+    <h1>All Orders@if (!loading()) { ({{ total() }}) }</h1>
+    <p class="lead">Every order in the store — who placed it, what they bought, and where it has reached.</p>
+  </div>
+</section>
+
+<div class="container admin-wrap">
+  @if (!auth.isAdmin()) {
+    <div class="empty-state" role="alert">
+      <h2>This page is for the store admin</h2>
+      <p>Sign in with the admin account to see all orders. Your own orders are under My Orders.</p>
+      <a class="btn btn--primary" routerLink="/orders">Go to My Orders</a>
+    </div>
+  } @else if (loading()) {
+    <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading orders…</p>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <h2>We could not load the orders</h2>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--primary" (click)="load()">Try Again</button>
+    </div>
+  } @else {
+    <div class="stat-row">
+      <div class="stat-card card-box"><strong>{{ total() }}</strong><span>Total orders</span></div>
+      <div class="stat-card card-box"><strong>{{ countFor('placed') }}</strong><span>New — to confirm</span></div>
+      <div class="stat-card card-box"><strong>{{ countFor('shipped') }}</strong><span>Shipped</span></div>
+      <div class="stat-card card-box"><strong>{{ countFor('delivered') }}</strong><span>Delivered</span></div>
+      @if (revenue() !== null) {
+        <div class="stat-card card-box"><strong>{{ money(revenue()!) }}</strong><span>Revenue (excl. cancelled)</span></div>
+      }
+      @if (totalUsers() !== null) {
+        <div class="stat-card card-box"><strong>{{ totalUsers() }}</strong><span>Registered customers</span></div>
+      }
+    </div>
+
+    <div class="filter-row" role="group" aria-label="Filter orders by status">
+      <button type="button" class="btn btn--small" [class.btn--primary]="filter() === 'all'"
+              [class.btn--outline]="filter() !== 'all'" (click)="filter.set('all')">All ({{ total() }})</button>
+      @for (status of statuses; track status) {
+        <button type="button" class="btn btn--small" [class.btn--primary]="filter() === status"
+                [class.btn--outline]="filter() !== status" (click)="filter.set(status)">
+          {{ status }} ({{ countFor(status) }})
+        </button>
+      }
+    </div>
+
+    @if (visibleOrders().length === 0) {
+      <div class="empty-state">
+        <h2>No orders here yet</h2>
+        <p>When a customer places an order it will show up on this page right away.</p>
+      </div>
+    } @else {
+      <ul class="admin-order-list">
+        @for (order of visibleOrders(); track order.id) {
+          <li class="card-box admin-order">
+            <div class="order-top">
+              <div>
+                <strong>Order #{{ order.id }}</strong>
+                @if (order.createdAt) { <span class="order-date"> · {{ order.createdAt | date: 'd MMM yyyy, h:mm a' }}</span> }
+                <p class="order-meta">
+                  {{ order.customerName || order.address?.fullName || 'Customer' }}
+                  @if (order.customerEmail) { · {{ order.customerEmail }} }
+                  @if (order.address?.phone) { · {{ order.address?.phone }} }
+                </p>
+                @if (order.address; as a) {
+                  <p class="order-meta">{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}, {{ a.city }}, {{ a.state }} — {{ a.pincode }}</p>
+                }
+              </div>
+              <span class="status-pill status-pill--{{ order.status }}">{{ order.status }}</span>
+            </div>
+            <ul class="order-items">
+              @for (item of order.items; track item.productSlug + item.size) {
+                <li>{{ item.productName }} <small>({{ item.size }}) × {{ item.quantity }} · {{ money(item.lineTotal) }}</small></li>
+              }
+            </ul>
+            <div class="order-bottom">
+              <strong>{{ money(order.total) }}</strong>
+              <span class="order-meta">
+                {{ itemCount(order) }} item{{ itemCount(order) === 1 ? '' : 's' }} ·
+                {{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : order.paymentMethod }} ·
+                payment {{ order.paymentStatus || 'pending' }}
+              </span>
+              <label class="status-change">
+                <span>Move to</span>
+                <select [value]="order.status" [disabled]="updatingId() === order.id"
+                        (change)="changeStatus(order, $event)" [attr.aria-label]="'Change status of order ' + order.id">
+                  @for (status of statuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

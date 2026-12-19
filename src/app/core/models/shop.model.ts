@@ -51,13 +51,16 @@ export interface Order {
   paymentMethod: string;
   /** pending | paid | failed | cancelled */
   paymentStatus?: string;
-  /** Online order ke liye server ki di hui payment session, sirf checkout par */
+  /** Payment session from the server, only on the checkout response. */
   payment?: {
     provider: string; keyId: string; razorpayOrderId: string;
     amount: number; currency: string; method: string;
   };
   address?: Address;
   createdAt?: string;
+  /** Who placed it — only sent on the admin orders list. */
+  customerName?: string;
+  customerEmail?: string;
 }
 
 export interface Review {

@@ -1,4 +1,8 @@
 .orders-wrap { padding-block: 32px 64px; }
+.placed-banner { margin-bottom: 26px; border-left: 5px solid var(--success); }
+.placed-banner h2 { margin-bottom: 8px; }
+.placed-banner p { margin: 0 0 8px; color: var(--ink-soft); }
+.placed-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 .order-card { display: grid; gap: 13px; }
 .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }

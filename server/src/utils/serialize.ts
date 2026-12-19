@@ -85,7 +85,11 @@ export function serializeMaker(maker: Maker, stats: MakerStats) {
   };
 }
 
-export function serializeOrder(order: Order & { items: OrderItem[] }) {
+type OrderItemRow = OrderItem & { product?: { slug: string; image: string } | null };
+
+export function serializeOrder(
+  order: Order & { items: OrderItemRow[]; user?: { name: string; email: string } | null },
+) {
   return {
     id: order.id,
     status: order.status,
@@ -107,9 +111,13 @@ export function serializeOrder(order: Order & { items: OrderItem[] }) {
       state: order.shipState,
       pincode: order.shipPincode,
     },
+    customerName: order.user?.name,
+    customerEmail: order.user?.email,
     items: order.items.map((item) => ({
       id: item.id,
       productId: item.productId,
+      productSlug: item.product?.slug ?? '',
+      image: item.product?.image ?? '',
       productName: item.productName,
       size: item.size,
       unitPrice: item.unitPrice,

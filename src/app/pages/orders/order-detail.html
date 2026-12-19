@@ -12,6 +12,21 @@
 </section>
 
 <div class="container orders-wrap">
+  @if (justPlaced && order(); as o) {
+    <section class="placed-banner card-box" role="status">
+      <h2>Your order is placed</h2>
+      <p>
+        Order <strong>#{{ o.id }}</strong> · {{ money(o.total) }} ·
+        {{ o.paymentMethod === 'COD' ? 'Cash on Delivery — pay when it reaches your door' : paymentLabel() }}
+        @if (deliveryEstimate()) { · Expected delivery by <strong>{{ deliveryEstimate() }}</strong> }
+      </p>
+      <p>You can follow it below, and any time from <strong>My Orders</strong> at the top of the page.</p>
+      <div class="placed-actions">
+        <a class="btn btn--primary" routerLink="/orders">View My Orders</a>
+        <a class="btn btn--outline" routerLink="/shop">Continue Shopping</a>
+      </div>
+    </section>
+  }
   @if (loading()) {
     <p class="loading-row" role="status"><span class="spinner" aria-hidden="true"></span> Loading your order…</p>
   } @else if (error()) {
@@ -26,7 +41,7 @@
       <div class="detail-main">
         <section class="card-box" aria-labelledby="tracking-heading">
           <div class="section-row">
-            <h2 id="tracking-heading">Loom to Door</h2>
+            <h2 id="tracking-heading">Track Your Order</h2>
             <span class="status-pill status-pill--{{ o.status }}">{{ o.status }}</span>
           </div>
 

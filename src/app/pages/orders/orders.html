@@ -1,8 +1,8 @@
 <section class="page-head">
   <div class="container">
     <p class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/account">Account</a> / <span>Orders</span></p>
-    <h1>Your Orders</h1>
-    <p class="lead">Follow each parcel on its Loom to Door journey.</p>
+    <h1>My Orders@if (!loading() && orders().length > 0) { ({{ orders().length }}) }</h1>
+    <p class="lead">Every order you have placed, with live tracking for each one.</p>
   </div>
 </section>
 
@@ -45,7 +45,7 @@
           </ul>
           <div class="order-bottom">
             <strong>Total: {{ money(order.total) }}</strong>
-            <a class="btn btn--outline btn--small" [routerLink]="['/orders', order.id]">Loom to Door</a>
+            <a class="btn btn--outline btn--small" [routerLink]="['/orders', order.id]">Track Order</a>
           </div>
         </li>
       }

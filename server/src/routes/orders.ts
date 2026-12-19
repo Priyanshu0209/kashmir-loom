@@ -185,7 +185,7 @@ orderRouter.post(
             })),
           },
         },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
       });
 
       await tx.cartItem.deleteMany({ where: { userId } });
@@ -241,7 +241,7 @@ orderRouter.get(
       prisma.order.findMany({
         where: { userId: req.user!.id },
         orderBy: { id: 'desc' },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
       }),
@@ -258,9 +258,11 @@ orderRouter.get(
 orderRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new ApiError(404, 'Order not found');
     const order = await prisma.order.findUnique({
-      where: { id: Number(req.params.id) },
-      include: { items: true },
+      where: { id },
+      include: { items: { include: { product: { select: { slug: true, image: true } } } } },
     });
     // Another customer's order returns 404, not 403 — order ids should not
     // be probe-able to learn which ones exist.
@@ -277,7 +279,7 @@ orderRouter.post(
     const order = await prisma.$transaction(async (tx) => {
       const existing = await tx.order.findFirst({
         where: { id: Number(req.params.id), userId: req.user!.id },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
       });
       if (!existing) throw new ApiError(404, 'Order not found');
       if (existing.status !== 'placed' && existing.status !== 'confirmed') {
@@ -299,7 +301,7 @@ orderRouter.post(
       return tx.order.update({
         where: { id: existing.id },
         data: { status: 'cancelled', paymentStatus: 'cancelled' },
-        include: { items: true },
+        include: { items: { include: { product: { select: { slug: true, image: true } } } } },
       });
     }, { maxWait: 20000, timeout: 20000 });
 

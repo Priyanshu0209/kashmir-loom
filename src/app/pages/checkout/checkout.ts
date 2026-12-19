@@ -158,7 +158,7 @@ export class Checkout implements OnInit {
         }
         this.placing.set(false);
         this.toast.success('Order placed. Pay in cash when it arrives.');
-        void this.router.navigate(['/orders', order.id]);
+        void this.router.navigate(['/orders', order.id], { queryParams: { placed: 1 } });
       },
       error: err => {
         this.placing.set(false);
@@ -190,7 +190,7 @@ export class Checkout implements OnInit {
       this.toast.info(errorMessage(err));
     } finally {
       this.placing.set(false);
-      void this.router.navigate(['/orders', orderId]);
+      void this.router.navigate(['/orders', orderId], { queryParams: { placed: 1 } });
     }
   }
 }

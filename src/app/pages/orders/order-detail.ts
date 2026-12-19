@@ -37,6 +37,8 @@ export class OrderDetail implements OnInit {
   private route = inject(ActivatedRoute);
 
   orderId = this.route.snapshot.paramMap.get('id') ?? '';
+  /** True straight after checkout, so we can say "order placed" plainly. */
+  justPlaced = this.route.snapshot.queryParamMap.get('placed') === '1';
   order = signal<Order | null>(null);
   loading = signal(true);
   error = signal('');
@@ -56,7 +58,7 @@ export class OrderDetail implements OnInit {
       && !(order.paymentStatus === 'paid' && order.paymentMethod !== 'COD');
   });
 
-  /** Online order jiska payment baki hai — retry button dikhao. */
+  /** Online order still unpaid — offer the pay-now retry. */
   needsPayment = computed(() => {
     const order = this.order();
     return !!order && order.paymentMethod !== 'COD'
@@ -70,7 +72,7 @@ export class OrderDetail implements OnInit {
       return order.paymentStatus === 'paid' ? 'Cash on Delivery — paid' : 'Cash on Delivery — pay at your door';
     }
     const method = { UPI: 'UPI', CARD: 'Card', NETBANKING: 'NetBanking', WALLET: 'Wallet' }[order.paymentMethod] ?? order.paymentMethod;
-    return order.paymentStatus === 'paid' ? `${method} — payment ho gaya` : `${method} — payment baki hai`;
+    return order.paymentStatus === 'paid' ? `${method} — paid` : `${method} — payment pending`;
   });
 
   async payNow(): Promise<void> {
@@ -128,6 +130,15 @@ export class OrderDetail implements OnInit {
       },
     });
   }
+
+  /** Rough delivery date: five days from when the order was placed. */
+  deliveryEstimate = computed(() => {
+    const created = this.order()?.createdAt;
+    if (!created) return '';
+    const date = new Date(created);
+    date.setDate(date.getDate() + 5);
+    return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  });
 
   money(amount: number): string {
     return formatINR(amount);
