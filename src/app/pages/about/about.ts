@@ -15,14 +15,14 @@ export class About {
   bannerFailed = signal(false);
 
   values = [
-    { title: 'The maker has a name', text: 'Every product carries a Craft Passport — who made it, the technique they used, where they work and how many days it took. Anonymous "handcrafted" labels are not enough for us.' },
-    { title: 'Slow is the point', text: 'A pashmina takes eighteen days on a wooden loom. We plan around the weaver\'s pace instead of asking him to hurry, and we say the days out loud on the product page.' },
+    { title: 'Authentic certified products', text: 'Every product carries a Craft Passport — who made it, the technique they used, where they work and how many days it took. Anonymous "handcrafted" labels are not enough for us.' },
+    { title: 'Handcrafted in Kashmir', text: 'A pashmina takes eighteen days on a wooden loom. We plan around the weaver\'s pace instead of asking him to hurry, and we say the days out loud on the product page.' },
     { title: 'Honest prices, plain words', text: 'No inflated MRP games beyond a fair discount, no fake countdown timers. If a piece is machine-assisted, the passport says so.' },
   ];
 
   timeline = [
-    { year: 'One shawl', text: 'It began with a single pashmina and a question nobody could answer: who wove this? Kashmir Loom is our attempt to make sure that question always has an answer.' },
+    { year: 'The idea', text: 'Everything. Done Better. Clothing and accessories that feel refined, are made by hand in Kashmir, and do not cost a fortune — that is the whole idea behind 15-11.' },
     { year: 'The passport', text: 'We started recording the maker, technique, place and making time for every piece, and putting it on the product page where a discount badge usually shouts.' },
-    { year: 'Today', text: 'Twenty-eight pieces across fourteen categories, from Srinagar looms to Lucknow embroidery — each one traceable to a pair of hands.' },
+    { year: 'Today', text: 'Shirts, kurtas, shawls, ethnic, formal, casual, winter, western, accessories, jewellery, bags, kids, footwear and watches — with free shipping above ₹999 and new arrivals every Friday.' },
   ];
 }

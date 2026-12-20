@@ -1,6 +1,6 @@
-# Kashmir Loom — Backend API
+# 15-11 — Backend API
 
-Backend for Kashmir Loom, my handcrafted-goods store where every
+Backend for the 15-11 revamp, the clothing and accessories store where every authentic
 product carries a Craft Passport (maker, technique, origin, making
 time). It serves: catalogue, accounts, cart,
 wishlist, coupons, cash-on-delivery checkout, reviews and an admin API.

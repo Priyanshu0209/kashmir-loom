@@ -1,11 +1,13 @@
-# Kashmir Loom — woven in Kashmir, worn everywhere
+# 15-11 — Everything. Done Better. (revamp)
 
-My own store, built around one idea I could not shake: a handcrafted
-piece should never be sold anonymously. Every product here carries a
-**Craft Passport** — the maker's name, the technique, the place, and
-how many days of handwork went into it. A pashmina is not just
-"handcrafted"; it is eighteen days on Ghulam Nabi Dar's loom in
-Srinagar, and the product page says so.
+A revamp of 15-11.com: the same store — clothing and accessories,
+refined menswear and womenswear handcrafted in Kashmir, free shipping
+above ₹999, new arrivals every Friday — rebuilt faster and cleaner,
+with a full backend behind it instead of a brochure front. Authentic
+pieces still carry a **Craft Passport** (maker, technique, place and
+making days), because "handcrafted in Kashmir" should be provable.
+The repository and live URL still say kashmir-loom from the first
+build; the store itself is 15-11.
 
 Under the hood it is a full store, not a brochure: an Angular shop in
 front and a Node.js API with a proper database behind it, so accounts,
@@ -84,7 +86,7 @@ Coupons to try at checkout: `WELCOME10` and `FESTIVE15`.
   after the Razorpay signature verifies on the server. Until Razorpay
   keys are added the online options say so plainly and COD carries on
   (setup steps in `server/README.md`).
-- **Loom to Door** — order list and an order page that follows the
+- **Order tracking** — order list and an order page that follows the
   parcel placed → confirmed → shipped → delivered, with cancellation
   while the order is still early.
 - **Admin API** — dashboard stats, product create/edit/remove, stock

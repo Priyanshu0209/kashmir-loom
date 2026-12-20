@@ -1,5 +1,5 @@
 /**
- * Domain models for the Kashmir Loom storefront.
+ * Domain models for the 15-11 storefront.
  * Catalogue data comes from the API when it is reachable and from the
  * built-in list in ProductService when it is not — both are shaped
  * into these types, so components never deal with raw API payloads.

@@ -45,11 +45,11 @@ export class Header {
   scrolled = signal(false);
 
   offers: string[] = [
-    'Every piece carries its maker\'s name',
     'Free shipping above ₹999',
-    'Cash on Delivery available',
-    'Loom to Door, across India',
-    'New pieces every Friday',
+    'New arrivals every Friday',
+    'Handcrafted in Kashmir',
+    'Authentic certified products',
+    'Exclusive member pricing',
   ];
 
   @HostListener('window:scroll')

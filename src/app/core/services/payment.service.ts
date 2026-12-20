@@ -74,8 +74,8 @@ export class PaymentService {
         key: session.keyId,
         amount: session.amount,
         currency: session.currency,
-        name: 'Kashmir Loom',
-        description: 'Kashmir Loom order',
+        name: '15-11',
+        description: '15-11 order',
         order_id: session.razorpayOrderId,
         prefill: {
           name: customer.name ?? '',

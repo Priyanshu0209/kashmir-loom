@@ -7,7 +7,7 @@ import { config } from './config';
 import { prisma } from './db';
 
 const server = app.listen(config.port, () => {
-  console.log(`Kashmir Loom API listening on http://localhost:${config.port}`);
+  console.log(`15-11 API listening on http://localhost:${config.port}`);
   console.log(`Swagger UI: http://localhost:${config.port}/api-docs`);
 });
 

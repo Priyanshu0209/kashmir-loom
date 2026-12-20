@@ -88,7 +88,7 @@ export class Home implements OnInit {
     { step: '01', title: 'Yarn from the valley', text: 'Pashmina, wool and silk are bought from families we know by name, not from a middleman\'s warehouse.' },
     { step: '02', title: 'Made slowly', text: 'A shawl can sit on a wooden loom for eighteen days. We would rather wait than rush the weaver.' },
     { step: '03', title: 'Passport stamped', text: 'Before listing, each piece gets its Craft Passport — maker, technique, place, days of work.' },
-    { step: '04', title: 'Loom to Door', text: 'Packed in Srinagar, delivered across India, Cash on Delivery if you prefer paying at the door.' },
+    { step: '04', title: 'To Your Door', text: 'Packed with care, delivered across India — free above ₹999, Cash on Delivery if you prefer paying at the door.' },
   ];
 
   craftImage = 'https://www.luxuriesofkashmir.com/cdn/shop/articles/freepik__traditional-kashmiri-artisan-weaving-a-pashmina-sh__12711.jpg?v=1765172671';

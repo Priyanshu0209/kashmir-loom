@@ -51,7 +51,7 @@ export async function createRazorpayOrder(orderId: number, totalRupees: number):
         amount: totalRupees * 100, // Razorpay paise me leta hai
         currency: 'INR',
         receipt: `kashmir-loom-order-${orderId}`,
-        notes: { orderId: String(orderId), store: 'Kashmir Loom' },
+        notes: { orderId: String(orderId), store: '15-11' },
       }),
     });
   } catch {

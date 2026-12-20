@@ -14,11 +14,11 @@
       <span></span><span></span><span></span>
     </button>
 
-    <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="Kashmir Loom home">
+    <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="15-11 home">
       <svg class="loom-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--ink)"/><path d="M11 9v22M17 9v22M23 9v22M29 9v22" stroke="#e8dcc4" stroke-width="2" stroke-linecap="round"/><path d="M8 20h24" stroke="var(--saffron)" stroke-width="2.4" stroke-linecap="round"/><path d="M20 14l5 6-5 6-5-6z" fill="var(--accent)"/></svg>
       <span class="brand-words">
-        <span class="brand-mark">Kashmir <em>Loom</em></span>
-        <span class="brand-tag">Woven in Kashmir · Worn everywhere</span>
+        <span class="brand-mark">15<em>-11</em></span>
+        <span class="brand-tag">Everything. Done Better.</span>
       </span>
     </a>
 
@@ -83,7 +83,7 @@
 <div class="mobile-menu" id="mobile-menu" [class.open]="menuOpen()"
      role="dialog" aria-modal="true" aria-label="Menu" [attr.aria-hidden]="!menuOpen()">
   <div class="mobile-menu-head">
-    <svg class="loom-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--ink)"/><path d="M11 9v22M17 9v22M23 9v22M29 9v22" stroke="#e8dcc4" stroke-width="2" stroke-linecap="round"/><path d="M8 20h24" stroke="var(--saffron)" stroke-width="2.4" stroke-linecap="round"/><path d="M20 14l5 6-5 6-5-6z" fill="var(--accent)"/></svg><span class="brand-mark">Kashmir <em>Loom</em></span>
+    <svg class="loom-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="var(--ink)"/><path d="M11 9v22M17 9v22M23 9v22M29 9v22" stroke="#e8dcc4" stroke-width="2" stroke-linecap="round"/><path d="M8 20h24" stroke="var(--saffron)" stroke-width="2.4" stroke-linecap="round"/><path d="M20 14l5 6-5 6-5-6z" fill="var(--accent)"/></svg><span class="brand-mark">15<em>-11</em></span>
     <button class="icon-btn close-btn" type="button" (click)="closeMenu()" aria-label="Close menu">✕</button>
   </div>
   <nav class="mobile-nav" aria-label="Mobile navigation">
@@ -108,7 +108,7 @@
       <button type="button" (click)="shopCategory(cat.slug)">{{ cat.name }}</button>
     }
   </div>
-  <p class="mobile-menu-note">Every piece carries its maker's name · Free shipping above ₹999</p>
+  <p class="mobile-menu-note">Handcrafted in Kashmir · Free shipping above ₹999</p>
 </div>
 @if (menuOpen()) {
   <div class="menu-backdrop" (click)="closeMenu()" aria-hidden="true"></div>

@@ -16,10 +16,10 @@ const ok = (description: string) => ({ description });
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'Kashmir Loom API',
+    title: '15-11 API',
     version: '1.0.0',
     description:
-      'Backend for Kashmir Loom. Every product carries a Craft Passport ' +
+      'Backend for 15-11. Every product carries a Craft Passport ' +
       '(maker, technique, origin, makingDays). Prices are whole rupees. ' +
       'Authenticated routes need an "Authorization: Bearer <token>" header.',
     contact: { name: 'Priyanshu Pal' },

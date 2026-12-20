@@ -1,11 +1,11 @@
 <app-hero></app-hero>
 
 <!-- on the loom right now: pieces still being made -->
-<section class="loom-strip" aria-label="On the loom right now">
+<section class="loom-strip" aria-label="Handcrafted in Kashmir">
   <div class="container">
     <div class="loom-head">
-      <h2><span class="live-dot" aria-hidden="true"></span> On the loom right now</h2>
-      <p>These pieces are in the makers' hands as you read this. We keep count of the days.</p>
+      <h2><span class="live-dot" aria-hidden="true"></span> Handcrafted in Kashmir</h2>
+      <p>Authentic certified products, still in the makers' hands as you read this. We keep count of the days.</p>
     </div>
     <div class="loom-grid">
       @for (item of onLoom(); track item.product.slug) {
@@ -29,8 +29,8 @@
   <div class="container">
     <div class="makers-head">
       <div>
-        <span class="eyebrow">The makers' workshops</span>
-        <h2>Know the maker first,<br>then look at their work.</h2>
+        <span class="eyebrow">Authentic certified products</span>
+        <h2>Meet the makers behind<br>15-11 handcrafted pieces.</h2>
       </div>
       <p class="lead">Every maker has their own small shelf here. Tap a card and their pieces open straight away — no middleman in between.</p>
     </div>
@@ -55,19 +55,19 @@
 </section>
 
 <!-- bestsellers rail -->
-<section class="section section--sand" aria-label="Bestselling products">
+<section class="section section--sand" aria-label="Trending now">
   <div class="container">
-    <app-section-heading eyebrow="Bestsellers" title="What people are buying" linkText="Shop everything" linkRoute="/shop"></app-section-heading>
+    <app-section-heading eyebrow="This week" title="Trending Now" linkText="Shop everything" linkRoute="/shop"></app-section-heading>
   </div>
   <div class="container rail-wrap">
     @if (bestsellersLoading()) {
-      <div class="skeleton-grid" role="status" aria-label="Loading bestsellers">
+      <div class="skeleton-grid" role="status" aria-label="Loading trending products">
         @for (n of [1, 2, 3, 4]; track n) {
           <div class="skeleton"><div class="skeleton-block skeleton-block--media"></div><div class="skeleton-block"></div><div class="skeleton-block skeleton-block--short"></div></div>
         }
       </div>
     } @else {
-      <div class="rail" role="list" aria-label="Bestsellers, scroll sideways for more">
+      <div class="rail" role="list" aria-label="Trending now, scroll sideways for more">
         @for (product of bestsellers(); track product.slug) {
           <div class="rail-item" role="listitem">
             <app-product-card [product]="product"></app-product-card>
@@ -145,14 +145,14 @@
     </div>
     <div class="craft-copy">
       <span class="eyebrow">Craft Passport</span>
-      <h2>We never learned to hide the maker's name.</h2>
-      <p class="lead">Big stores hide the maker behind a label. We do the opposite — every piece travels with a small card: who made it, how, where, and how many days it took. A pashmina is not just "handcrafted"; it is 18 days of somebody's life.</p>
+      <h2>Handcrafted in Kashmir, certified authentic.</h2>
+      <p class="lead">At 15-11, "handcrafted in Kashmir" is not just a label. Every authentic piece travels with a small card: who made it, how, where, and how many days it took. A pashmina is not just a shawl; it is 18 days of somebody's life.</p>
       <div class="craft-stats">
         <div class="craft-stat"><strong>28</strong><span>Pieces, every one with its maker's name</span></div>
         <div class="craft-stat"><strong>1–18 days</strong><span>Of handwork in every piece</span></div>
         <div class="craft-stat"><strong>Fridays</strong><span>New pieces come off the loom</span></div>
       </div>
-      <a class="btn btn--outline" routerLink="/about">Why we print the name</a>
+      <a class="btn btn--outline" routerLink="/about">About 15-11</a>
     </div>
   </div>
 
@@ -188,7 +188,7 @@
 
 <section class="section" aria-label="New arrivals">
   <div class="container">
-    <app-section-heading eyebrow="Just arrived" title="Fresh off the loom" linkText="Shop everything" linkRoute="/shop"></app-section-heading>
+    <app-section-heading eyebrow="New arrivals every Friday" title="New Arrivals" linkText="Shop everything" linkRoute="/shop"></app-section-heading>
     <div class="product-grid">
       @for (product of newArrivals; track product.slug) {
         <app-product-card [product]="product"></app-product-card>
